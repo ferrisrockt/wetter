@@ -35,7 +35,8 @@ python3 -m unittest discover -s tests
 
 %install
 make install DESTDIR=%{buildroot} PREFIX=%{_prefix} \
-     LIBDIR=%{_prefix}/lib/%{name} DOCDIR=%{_docdir}/%{name} LICDIR=%{_licensedir}/%{name}
+     LIBDIR=%{_prefix}/lib/%{name} DOCDIR=%{_docdir}/%{name} LICDIR=%{_licensedir}/%{name} \
+     MANDIR=%{_mandir}
 python3 -m compileall -q -d %{_prefix}/lib/%{name} %{buildroot}%{_prefix}/lib/%{name}
 
 %files
@@ -43,7 +44,10 @@ python3 -m compileall -q -d %{_prefix}/lib/%{name} %{buildroot}%{_prefix}/lib/%{
 %doc %{_docdir}/%{name}
 %{_bindir}/%{name}
 %{_prefix}/lib/%{name}
+%{_mandir}/man1/wetter.1*
+%{_mandir}/man5/wetter.toml.5*
 
 %changelog
 * Sat Dec 05 2026 wetter maintainers - 0.1.0-1
 - Initial release
+- Man pages wetter(1) and wetter.toml(5), --remove-alias

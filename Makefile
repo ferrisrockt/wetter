@@ -11,6 +11,7 @@ BINDIR   ?= $(PREFIX)/bin
 LIBDIR   ?= $(PREFIX)/lib/$(NAME)
 DOCDIR   ?= $(PREFIX)/share/doc/$(NAME)
 LICDIR   ?= $(PREFIX)/share/licenses/$(NAME)
+MANDIR   ?= $(PREFIX)/share/man
 PYTHON   ?= python3
 DESTDIR  ?=
 
@@ -29,21 +30,23 @@ install:
 	chmod 755 "$(DESTDIR)$(BINDIR)/$(NAME)"
 	install -m 644 README.md src/wetter/config.example.toml "$(DESTDIR)$(DOCDIR)/"
 	install -D -m 644 LICENSE "$(DESTDIR)$(LICDIR)/LICENSE"
+	install -D -m 644 man/wetter.1 "$(DESTDIR)$(MANDIR)/man1/wetter.1"
+	install -D -m 644 man/wetter.toml.5 "$(DESTDIR)$(MANDIR)/man5/wetter.toml.5"
 
 uninstall:
 	rm -rf "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(DOCDIR)" "$(DESTDIR)$(LICDIR)"
-	rm -f "$(DESTDIR)$(BINDIR)/$(NAME)"
+	rm -f "$(DESTDIR)$(BINDIR)/$(NAME)" "$(DESTDIR)$(MANDIR)/man1/wetter.1" "$(DESTDIR)$(MANDIR)/man5/wetter.toml.5"
 
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 # Source tarball for RPM / APKBUILD
 dist: dist/$(NAME)-$(VERSION).tar.gz
-dist/$(NAME)-$(VERSION).tar.gz: $(SOURCES) Makefile README.md LICENSE pyproject.toml packaging/wetter.in
+dist/$(NAME)-$(VERSION).tar.gz: $(SOURCES) Makefile README.md LICENSE pyproject.toml packaging/wetter.in man/wetter.1 man/wetter.toml.5
 	mkdir -p dist
 	tar --transform 's|^|$(NAME)-$(VERSION)/|' --exclude='__pycache__' \
 		--exclude='packaging/arch/src' --exclude='packaging/arch/pkg' --exclude='*.pkg.tar.*' -czf $@ \
-		src tests packaging Makefile README.md LICENSE pyproject.toml install.sh install.ps1
+		src tests man packaging Makefile README.md LICENSE pyproject.toml install.sh install.ps1
 
 # Arch package, built straight from this directory
 arch:

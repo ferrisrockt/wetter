@@ -20,7 +20,7 @@ prepare() {
   rm -rf "$srcdir/$pkgname"
   mkdir -p "$srcdir/$pkgname/packaging"
   # do not copy all of packaging/: $srcdir itself lives inside it
-  cp -r "$_root/src" "$_root/tests" "$_root/Makefile" "$_root/README.md" "$_root/LICENSE" \
+  cp -r "$_root/src" "$_root/tests" "$_root/man" "$_root/Makefile" "$_root/README.md" "$_root/LICENSE" \
         "$srcdir/$pkgname/"
   cp "$_root/packaging/wetter.in" "$srcdir/$pkgname/packaging/"
   find "$srcdir/$pkgname" -name '__pycache__' -type d -prune -exec rm -rf {} +

@@ -1,0 +1,188 @@
+.TH WETTER.TOML 5 "2026-12-05" "wetter 0.1.0" "File Formats"
+.SH NAME
+wetter.toml \- configuration file of wetter
+.SH SYNOPSIS
+.I ~/.config/wetter/config.toml
+.br
+.I /etc/wetter/config.toml
+.br
+.I %APPDATA%\(rswetter\(rsconfig.toml
+(Windows)
+.SH DESCRIPTION
+.BR wetter (1)
+reads its settings from a TOML file.
+The system\-wide file is read first, then the user file; values in the user
+file win.
+.B WETTER_CONFIG
+or the option
+.B \-\-config
+selects a different user file.
+.B wetter \-\-init\-config
+creates a commented example.
+.PP
+Settings are combined in this order, later ones win:
+built\-in defaults,
+.BR [general] ,
+.B [countries.XX]
+for the country of the queried location, the settings of an alias, and finally
+command line options.
+.SH [general]
+.TP
+.B provider
+Weather provider:
+.BR open\-meteo " (default), " brightsky ", " openweathermap ", " weatherapi ", " wttr .
+.TP
+.B language
+.BR auto " (default, system language), " de " or " en .
+.TP
+.B units
+.BR metric " (default: \(deC, km/h, mm), " imperial " (\(deF, mph, in), " uk " (\(deC, mph, mm), " si " (\(deC, m/s, mm) or " auto
+(by the country of the location).
+.TP
+.BR temperature ", " wind ", " precipitation
+Override single units:
+.BR C | F ;
+.BR km/h | m/s | mph | kn | bft ;
+.BR mm | in .
+.TP
+.B country
+Default country (ISO code) for postal codes; default
+.BR DE .
+.TP
+.B default_location
+Location used when none is given on the command line.
+.TP
+.B days
+Number of forecast days including today; default 5.
+.TP
+.B hourly_days
+Days with hourly values; 0 = none, default 1 (today).
+.TP
+.B hourly_step
+Interval of the hourly values in hours; default 1.
+.TP
+.B alerts
+.BR auto " (default), " none
+or a provider name; see
+.BR wetter (1).
+.TP
+.B color
+.BR auto ", " always " or " never .
+.TP
+.B icons
+.BR auto ", " emoji ", " ascii " or " none .
+.TP
+.B geocoder
+Location search:
+.BR auto ", " open\-meteo " or " nominatim .
+.TP
+.B cache
+.BR true " (default) or " false :
+cache locations that were found.
+.TP
+.B timeout
+Network timeout in seconds; default 15.
+.SH [aliases]
+Each key is an alias name (case\-insensitive).
+The value is one of:
+.TP
+.B home = \(dq10115\(dq
+a search term (city or postal code),
+.TP
+.B oma = { query = \(dq8010\(dq, country = \(dqAT\(dq }
+a search term with a country,
+.TP
+.B hut = { lat = 47.42, lon = 10.98, name = \(dqZugspitze\(dq }
+fixed coordinates with a display name.
+.PP
+An alias may also be written as its own table, which is the form
+.B wetter \-\-add\-alias
+uses:
+.PP
+.nf
+.RS
+[aliases.oma]
+name = "Graz"
+lat = 47.07
+lon = 15.44
+country = "AT"
+.RE
+.fi
+.PP
+Any key of
+.B [general]
+except
+.B default_location
+can be added to an alias and then applies only to that location, e.g.
+.BR "provider = \(dqbrightsky\(dq" .
+.B wetter \-\-remove\-alias
+.I name
+removes an alias from the user file and keeps all comments and other settings.
+.SH [countries.XX]
+Settings for locations in the country with ISO code
+.IR XX ,
+using the keys of
+.BR [general] ,
+for example:
+.PP
+.nf
+.RS
+[countries.US]
+units = "imperial"
+language = "en"
+
+[countries.DE]
+provider = "brightsky"
+.RE
+.fi
+.SH [providers.NAME]
+Settings of a single provider.
+.TP
+.B api_key
+API key for
+.B openweathermap
+and
+.B weatherapi
+(and commercial use of
+.BR open\-meteo ).
+It can also be given through the environment variables listed in
+.BR wetter (1).
+Never commit a configuration file containing keys.
+.TP
+.B model
+.RB ( open\-meteo )
+weather model, e.g.
+.BR best_match " (default), " icon_seamless " (DWD), " ecmwf_ifs025 .
+.TP
+.B onecall
+.RB ( openweathermap )
+.B true
+uses the One Call API 3.0 with hourly values, UV index and warnings.
+.TP
+.B max_days
+.RB ( weatherapi )
+maximum forecast days of your plan; default 3.
+.TP
+.B url
+Alternative API base URL, e.g. for a self\-hosted service.
+.SH EXAMPLE
+.nf
+[general]
+provider = "open\-meteo"
+language = "de"
+units = "metric"
+country = "DE"
+default_location = "home"
+
+[aliases]
+home = "10115"
+oma = { query = "8010", country = "AT" }
+
+[countries.US]
+units = "imperial"
+
+[providers.weatherapi]
+api_key = "..."
+.fi
+.SH SEE ALSO
+.BR wetter (1)

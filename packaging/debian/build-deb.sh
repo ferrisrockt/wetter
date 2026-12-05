@@ -13,6 +13,7 @@ make install DESTDIR="$STAGE" PREFIX=/usr DOCDIR=/usr/share/doc/wetter LICDIR=/u
 # Debian ships the license as the copyright file
 mv "$STAGE/usr/share/doc/wetter/LICENSE" "$STAGE/usr/share/doc/wetter/copyright"
 gzip -9n "$STAGE/usr/share/doc/wetter/README.md"
+gzip -9n "$STAGE/usr/share/man/man1/wetter.1" "$STAGE/usr/share/man/man5/wetter.toml.5"
 
 mkdir -p "$STAGE/DEBIAN"
 SIZE=$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)

@@ -1,0 +1,302 @@
+.TH WETTER 1 "2026-12-05" "wetter 0.1.0" "User Commands"
+.SH NAME
+wetter \- weather on the command line from several weather providers
+.SH SYNOPSIS
+.B wetter
+.RI [ options ]
+.RI [ location ...]
+.br
+.B wetter
+.B \-\-add\-alias
+.I name
+.I location
+.RB [ \-c
+.IR cc ]
+.br
+.B wetter
+.B \-\-remove\-alias
+.I name
+.br
+.B wetter
+.B \-\-search
+.I query
+.br
+.B wetter
+.RB { \-\-list\-aliases | \-\-list\-providers | \-\-init\-config | \-\-config\-path }
+.SH DESCRIPTION
+.B wetter
+shows the current weather, hourly values, a multi\-day forecast, sunrise and
+sunset, the UV index and official weather warnings for one or more locations.
+.PP
+A
+.I location
+is a city name, a postal code, coordinates or an alias defined in the
+configuration file:
+.TP
+.B Berlin
+city name; append a country code to disambiguate, e.g.
+.BR "\(dqParis, FR\(dq" .
+.TP
+.B 10115
+postal code; the country is taken from
+.BR \-\-country ,
+a prefix or suffix such as
+.B AT\-1010
+or
+.BR "8010 AT" ,
+or the
+.B country
+setting (default DE).
+.TP
+.B 52.52,13.41
+latitude and longitude in decimal degrees.
+Negative values need
+.B \-\-
+before them, e.g.
+.BR "wetter \-\- \-33.92,18.42" .
+.TP
+.B home
+an alias from the configuration file (case\-insensitive).
+.PP
+Place names containing spaces must be quoted; otherwise every word is queried
+as a separate location.
+Without a location,
+.B default_location
+from the configuration is used.
+.PP
+Values a provider does not supply are filled in where possible: sun times are
+calculated astronomically, the feels\-like temperature from wind chill or heat
+index, and daily values from hourly values.
+Values that are not available at all are shown as \(en.
+.SH OPTIONS
+.SS Query
+.TP
+.BR \-p ", " \-\-provider " " \fIname\fR
+Weather provider:
+.BR open\-meteo " (default), " brightsky ", " openweathermap ", " weatherapi ", " wttr .
+See
+.B PROVIDERS
+below.
+.TP
+.BR \-d ", " \-\-days " " \fIn\fR
+Number of forecast days including today (default 5).
+.TP
+.BR \-H ", " \-\-hourly " " \fIdays\fR
+Days with hourly values: 0 = none, 1 = rest of today (default), 2 = today and tomorrow, ...
+.TP
+.BR \-s ", " \-\-step " " \fIhours\fR
+Interval of the hourly values in hours (default 1).
+.TP
+.BR \-n ", " \-\-now
+Show only the current weather and warnings.
+.TP
+.BR \-c ", " \-\-country " " \fIcc\fR
+ISO country code used for postal codes and the location search.
+.TP
+.BI \-\-alerts " source"
+Source of weather warnings:
+.B auto
+(default),
+.B none
+or a provider name.
+.B auto
+uses the warnings of the selected provider and, if it has none, the official
+warnings of the German Weather Service (DWD) via Bright Sky for locations in
+Germany.
+.TP
+.B \-\-no\-alerts
+Do not fetch weather warnings.
+.SS Units and language
+.TP
+.BR \-u ", " \-\-units " " \fIsystem\fR
+.B metric
+(\(deC, km/h, mm; default),
+.B imperial
+(\(deF, mph, in),
+.B uk
+(\(deC, mph, mm),
+.B si
+(\(deC, m/s, mm) or
+.B auto
+(by the country of the location).
+.TP
+.BR \-\-temp\-unit " " C | F
+Temperature unit.
+.TP
+.BR \-\-wind\-unit " " km/h | m/s | mph | kn | bft
+Wind speed unit.
+.TP
+.BR \-\-precip\-unit " " mm | in
+Precipitation unit.
+.TP
+.BR \-l ", " \-\-lang " " auto | de | en
+Output language;
+.B auto
+uses the system language.
+.SS Output
+.TP
+.BR \-j ", " \-\-json
+Print the data as JSON.
+Values are always in \(deC, km/h and mm and times are local times of the
+location.
+.TP
+.BR \-\-color " " auto | always | never
+Colored output;
+.B auto
+colors only when writing to a terminal and
+.B NO_COLOR
+is not set.
+.TP
+.B \-\-no\-color
+Same as
+.BR "\-\-color never" .
+.TP
+.BR \-\-icons " " auto | emoji | ascii | none
+Weather icons.
+.TP
+.BR \-v ", " \-\-verbose
+Show the full text of weather warnings.
+.SS Configuration and management
+.TP
+.BI \-\-config " file"
+Use
+.I file
+instead of the default configuration file.
+.TP
+.B \-\-init\-config
+Create a commented example configuration file.
+.TP
+.B \-\-config\-path
+Print the path of the user configuration file.
+.TP
+.B \-\-list\-providers
+List the weather providers and their features.
+.TP
+.B \-\-list\-aliases
+List the defined aliases.
+.TP
+.BI \-\-add\-alias " name"
+Look up the given location and save it as alias
+.I name
+(with resolved coordinates) in the user configuration file.
+.TP
+.BI \-\-remove\-alias " name"
+Remove alias
+.I name
+from the user configuration file.
+Comments and all other settings are kept.
+Aliases defined only in the system\-wide configuration cannot be removed.
+.TP
+.B \-\-search
+Search for the given location and list all matches, e.g. to check a name before
+saving it as an alias.
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.TP
+.BR \-h ", " \-\-help
+Print a short help.
+.SH PROVIDERS
+.TP
+.B open\-meteo
+Open\-Meteo, worldwide, no API key, up to 16 days, hourly, UV index.
+No warnings.
+.TP
+.B brightsky
+Bright Sky with data of the German Weather Service (DWD), Germany, no API key,
+up to 10 days, hourly, official DWD warnings. No UV index.
+.TP
+.B openweathermap
+OpenWeatherMap, worldwide, API key required.
+Free tier: 5 days in 3\-hour steps.
+With
+.B onecall = true
+(One Call API 3.0, separate subscription): 8 days, hourly, UV index and warnings.
+.TP
+.B weatherapi
+WeatherAPI.com, worldwide, API key required, 3 days (free tier), hourly, UV
+index and worldwide warnings.
+.TP
+.B wttr
+wttr.in, worldwide, no API key, 3 days in 3\-hour steps, UV index. No warnings.
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+An error occurred, or at least one of several locations could not be queried.
+.TP
+.B 130
+Interrupted by the user.
+.SH ENVIRONMENT
+.TP
+.B WETTER_CONFIG
+Path of the user configuration file.
+.TP
+.B WETTER_OPENWEATHERMAP_KEY\fR, \fBOWM_API_KEY
+API key for OpenWeatherMap.
+.TP
+.B WETTER_WEATHERAPI_KEY
+API key for WeatherAPI.com.
+.TP
+.B WETTER_OPENMETEO_KEY
+API key for commercial use of Open\-Meteo.
+.TP
+.B XDG_CONFIG_HOME\fR, \fBXDG_CACHE_HOME
+Base directories for configuration and cache.
+.TP
+.B LANG\fR, \fBLC_ALL\fR, \fBLC_MESSAGES
+Used for the output language when
+.B language
+is
+.BR auto .
+.TP
+.B NO_COLOR
+Disables colors when set.
+.TP
+.B HTTPS_PROXY\fR, \fBHTTP_PROXY
+Proxy for all requests.
+.SH FILES
+.TP
+.I ~/.config/wetter/config.toml
+User configuration, see
+.BR wetter.toml (5).
+.TP
+.I /etc/wetter/config.toml
+System\-wide configuration, read before the user configuration.
+.TP
+.I ~/.cache/wetter/geocode.json
+Cache of locations that were found.
+.TP
+.I /usr/share/doc/wetter/config.example.toml
+Example configuration.
+.SH EXAMPLES
+.TP
+.B wetter Berlin
+Current weather, rest of today hourly and a 5\-day forecast.
+.TP
+.B wetter 10115 \-p brightsky
+DWD data for a German postal code.
+.TP
+.B wetter \(dqParis, FR\(dq \-H 3 \-s 3 \-l en
+Hourly values for three days in 3\-hour steps, in English.
+.TP
+.B wetter \-\-add\-alias oma 8010 \-c AT
+Save the Austrian postal code 8010 as alias
+.BR oma .
+.TP
+.B wetter oma \-n
+Current weather for the alias.
+.TP
+.B wetter \-\-remove\-alias oma
+Remove the alias again.
+.TP
+.B wetter Hamburg \-\-json
+Data as JSON for further processing.
+.SH SEE ALSO
+.BR wetter.toml (5)
+.SH NOTES
+Location search uses the Open\-Meteo geocoding API and Nominatim
+(OpenStreetMap). The weather data belongs to the respective providers; observe
+their terms of use.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from importlib import resources
@@ -184,6 +185,112 @@ def add_alias(cfg: Config, name: str, loc: Location, extra: dict | None = None) 
             lines.append(f"{_toml_key(key)} = {_toml_str(str(value))}")
     with path.open("a", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
+    return path
+
+
+_HEADER_RE = re.compile(r"^\s*\[\[?(?P<name>.+?)\]\]?\s*(#.*)?$")
+_KEY_RE = re.compile(r"""^\s*(?P<key>"[^"]*"|'[^']*'|[A-Za-z0-9_-]+)\s*=""")
+
+
+def _unquote(key: str) -> str:
+    key = key.strip()
+    if len(key) >= 2 and key[0] in "\"'" and key[-1] == key[0]:
+        return key[1:-1]
+    return key
+
+
+def _split_dotted(header: str) -> list[str]:
+    """Split a table header such as aliases."my place" into its keys."""
+    parts, current, quote = [], "", None
+    for ch in header:
+        if quote:
+            current += ch
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+            current += ch
+        elif ch == ".":
+            parts.append(_unquote(current))
+            current = ""
+        else:
+            current += ch
+    parts.append(_unquote(current))
+    return parts
+
+
+def _remove_alias_text(text: str, alias: str) -> tuple[str, bool]:
+    """Remove an alias from TOML text, keeping every other line and comment.
+
+    Handles both forms: a line `name = ...` inside [aliases] and a table [aliases.name].
+    """
+    target = alias.lower()
+    lines = text.splitlines(keepends=True)
+    out: list[str] = []
+    section: list[str] | None = None
+    skipping = False
+    removed = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        header = _HEADER_RE.match(line)
+        if header:
+            section = [p.lower() for p in _split_dotted(header.group("name"))]
+            skipping = False
+            if len(section) == 2 and section[0] == "aliases" and section[1] == target:
+                while out and not out[-1].strip():
+                    out.pop()  # drop the blank lines before the removed table
+                skipping = removed = True
+                i += 1
+                continue
+        if skipping:
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                skipping = False  # a comment belongs to whatever follows
+                out.append("\n")
+            else:
+                i += 1
+                continue
+        if section == ["aliases"]:
+            key = _KEY_RE.match(line)
+            if key and _unquote(key.group("key")).lower() == target:
+                removed = True
+                depth = line.count("{") - line.count("}")
+                i += 1
+                while depth > 0 and i < len(lines):
+                    depth += lines[i].count("{") - lines[i].count("}")
+                    i += 1
+                continue
+        out.append(line)
+        i += 1
+    return "".join(out), removed
+
+
+def remove_alias(cfg: Config, name: str) -> Path:
+    """Remove an alias from the user configuration file; returns the file path."""
+    alias, _ = cfg.find_alias(name)
+    if alias is None:
+        raise WetterError(t("err.alias_not_found", name=name))
+    path = cfg.user_path
+    if not path.is_file():
+        raise WetterError(t("err.alias_not_in_user_config", name=alias, path=path))
+    original = path.read_text(encoding="utf-8")
+    updated, removed = _remove_alias_text(original, alias)
+    if not removed:
+        raise WetterError(t("err.alias_not_in_user_config", name=alias, path=path))
+    # Validate before writing: the file must still parse and the alias must be gone.
+    if tomllib is not None:
+        try:
+            data = tomllib.loads(updated)
+        except tomllib.TOMLDecodeError as exc:
+            raise WetterError(t("err.alias_remove_failed", name=alias, path=path, msg=exc)) from None
+        remaining = {k.lower() for k in (data.get("aliases") or {})}
+        if alias.lower() in remaining:
+            raise WetterError(t("err.alias_remove_failed", name=alias, path=path, msg="?"))
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(updated, encoding="utf-8")
+    os.replace(tmp, path)
+    cfg.aliases.pop(alias, None)
     return path
 
 

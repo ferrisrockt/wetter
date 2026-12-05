@@ -47,7 +47,7 @@ BINDIR="$PREFIX/bin"
 
 if [ "$ACTION" = uninstall ]; then
     rm -rf "$LIBDIR" "$PREFIX/share/doc/wetter" "$PREFIX/share/licenses/wetter"
-    rm -f "$BINDIR/wetter"
+    rm -f "$BINDIR/wetter" "$PREFIX/share/man/man1/wetter.1" "$PREFIX/share/man/man5/wetter.toml.5"
     echo "wetter removed from $PREFIX (configuration in ~/.config/wetter is kept)."
     exit 0
 fi
@@ -59,6 +59,9 @@ mkdir -p "$LIBDIR/wetter/providers" "$BINDIR" "$PREFIX/share/doc/wetter"
 cp src/wetter/*.py src/wetter/config.example.toml "$LIBDIR/wetter/"
 cp src/wetter/providers/*.py "$LIBDIR/wetter/providers/"
 cp README.md src/wetter/config.example.toml "$PREFIX/share/doc/wetter/"
+mkdir -p "$PREFIX/share/man/man1" "$PREFIX/share/man/man5"
+cp man/wetter.1 "$PREFIX/share/man/man1/"
+cp man/wetter.toml.5 "$PREFIX/share/man/man5/"
 # Launcher pinned to the Python interpreter found above
 PYPATH=$(command -v "$PY")
 sed -e "s|@LIBDIR@|$LIBDIR|g" -e "s|@BINDIR@|$BINDIR|g" \

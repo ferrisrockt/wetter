@@ -25,6 +25,7 @@ wetter "New York, US" -u imperial -l en
 wetter 52.52,13.41 --json        # coordinates, JSON output
 wetter --search Neustadt         # show the matches of the location search
 wetter --add-alias oma 8010 -c AT
+wetter --remove-alias oma        # remove the alias again
 wetter --list-providers
 ```
 
@@ -88,6 +89,8 @@ api_key = "…"              # or WETTER_WEATHERAPI_KEY
 
 Precedence (later wins): defaults → `[general]` → `[countries.XX]` → alias → command line.
 
+Aliases can be managed from the command line: `wetter --add-alias NAME LOCATION` saves a location with its resolved coordinates, `wetter --remove-alias NAME` removes an alias again (comments and all other settings in the file are kept), and `wetter --list-aliases` lists them.
+
 Locations that were found are cached, on Linux in `~/.cache/wetter/geocode.json`, on Windows in `%LOCALAPPDATA%\wetter\cache`. Each location is therefore searched only once. Turn this off with `cache = false`.
 
 ## Installation
@@ -127,6 +130,14 @@ Note: Ubuntu 22.04 only ships Python 3.10. Install `python3.11` there, or use pi
 - **pip/pipx**: `pipx install .`
 
 Emoji icons appear in Windows Terminal. The classic console (conhost) automatically uses ASCII symbols; force this with `--icons ascii`.
+
+## Documentation
+
+- `man wetter`: all options, providers, environment variables, files and examples
+- `man wetter.toml`: every configuration setting
+- `wetter --help`: short overview (also on Windows, where there are no man pages)
+
+The man pages are in `man/` and are installed by `install.sh` and all Linux packages. To read them without installing: `man ./man/wetter.1`.
 
 ## Development
 

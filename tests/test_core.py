@@ -178,5 +178,72 @@ class TestConfig(unittest.TestCase):
             self.assertEqual((loc.name, loc.country_code), ("Graz", "AT"))
 
 
+class TestRemoveAlias(unittest.TestCase):
+    CONFIG = (
+        '# my config\n'
+        '[general]\n'
+        'provider = "open-meteo"\n'
+        '\n'
+        '[aliases]\n'
+        '# favourite places\n'
+        'home = "10115"\n'
+        '"my place" = { query = "8010", country = "AT" }\n'
+        'work = "München"\n'
+        '\n'
+        '[aliases.berg]\n'
+        'name = "Zugspitze"\n'
+        'lat = 47.42\n'
+        'lon = 10.98\n'
+        '\n'
+        '# per country\n'
+        '[countries.US]\n'
+        'units = "imperial"\n'
+    )
+
+    def setUp(self):
+        set_language("en")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = Path(self.tmp.name) / "config.toml"
+        self.path.write_text(self.CONFIG, encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+        set_language("de")
+
+    def _remove(self, name):
+        cfg = config.load(str(self.path))
+        config.remove_alias(cfg, name)
+        return config.load(str(self.path)), self.path.read_text(encoding="utf-8")
+
+    def test_remove_line_alias(self):
+        cfg, text = self._remove("HOME")
+        self.assertEqual(set(cfg.aliases), {"my place", "work", "berg"})
+        self.assertIn("# favourite places", text)
+        self.assertIn('work = "München"', text)
+
+    def test_remove_quoted_inline_table(self):
+        cfg, _ = self._remove("my place")
+        self.assertEqual(set(cfg.aliases), {"home", "work", "berg"})
+
+    def test_remove_table_alias_keeps_following_sections(self):
+        cfg, text = self._remove("berg")
+        self.assertEqual(set(cfg.aliases), {"home", "my place", "work"})
+        self.assertNotIn("Zugspitze", text)
+        self.assertIn("# per country", text)
+        self.assertEqual(cfg.countries["US"]["units"], "imperial")
+
+    def test_remove_added_alias(self):
+        cfg = config.load(str(self.path))
+        config.add_alias(cfg, "oma", Location("Graz", 47.07, 15.44, "AT"))
+        cfg, _ = self._remove("oma")
+        self.assertNotIn("oma", cfg.aliases)
+
+    def test_unknown_alias(self):
+        cfg = config.load(str(self.path))
+        with self.assertRaises(config.WetterError):
+            config.remove_alias(cfg, "nowhere")
+        self.assertEqual(self.path.read_text(encoding="utf-8"), self.CONFIG)
+
+
 if __name__ == "__main__":
     unittest.main()

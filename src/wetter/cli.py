@@ -83,6 +83,7 @@ def build_parser(user_config_path) -> argparse.ArgumentParser:
     admin.add_argument("--list-providers", action="store_true", help=t("help.list_providers"))
     admin.add_argument("--list-aliases", action="store_true", help=t("help.list_aliases"))
     admin.add_argument("--add-alias", metavar="NAME", help=t("help.add_alias"))
+    admin.add_argument("--remove-alias", metavar="NAME", help=t("help.remove_alias"))
     admin.add_argument("--search", action="store_true", help=t("help.search"))
     admin.add_argument("-V", "--version", action="version", version=f"wetter {__version__}",
                        help=t("help.version"))
@@ -237,6 +238,10 @@ def run(argv=None) -> int:
         return 1
     if args.list_providers:
         print_providers(cfg, get_provider(base["provider"]).name)
+        return 0
+    if args.remove_alias:
+        path = config.remove_alias(cfg, args.remove_alias)
+        print(t("alias_removed", name=args.remove_alias, path=path))
         return 0
     if args.list_aliases:
         print_aliases(cfg)

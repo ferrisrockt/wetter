@@ -1,8 +1,8 @@
 # Maintainer: <your name> <your e-mail>
 #
-# Baut direkt aus dem Projektverzeichnis, kein Tarball nötig:
+# Builds straight from the project directory, no tarball needed:
 #   cd packaging/arch && makepkg -si
-# (oder im Projektverzeichnis: make arch)
+# (or in the project directory: make arch)
 pkgname=wetter
 pkgver=0.1.0
 pkgrel=1
@@ -19,7 +19,7 @@ _root="$(realpath "$startdir/../..")"
 prepare() {
   rm -rf "$srcdir/$pkgname"
   mkdir -p "$srcdir/$pkgname/packaging"
-  # nicht ganz packaging/ kopieren: $srcdir liegt selbst darin
+  # do not copy all of packaging/: $srcdir itself lives inside it
   cp -r "$_root/src" "$_root/tests" "$_root/Makefile" "$_root/README.md" "$_root/LICENSE" \
         "$srcdir/$pkgname/"
   cp "$_root/packaging/wetter.in" "$srcdir/$pkgname/packaging/"

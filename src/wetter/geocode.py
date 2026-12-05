@@ -1,7 +1,7 @@
-"""Ortssuche: Stadtname, Postleitzahl oder Koordinaten -> Location.
+"""Location search: city name, postal code or coordinates -> Location.
 
-Dienste: Open-Meteo Geocoding (Namen, auch PLZ) und Nominatim/OpenStreetMap
-(strukturierte PLZ-Suche, Freitext). Treffer werden lokal zwischengespeichert.
+Services: Open-Meteo Geocoding (names, also postal codes) and Nominatim/OpenStreetMap
+(structured postal code search, free text). Results are cached locally.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def parse_coords(text: str):
 
 
 def parse_postcode(text: str):
-    """(code, country oder None) wenn `text` wie eine Postleitzahl aussieht."""
+    """(code, country or None) if `text` looks like a postal code."""
     m = POSTCODE_RE.match(text.strip())
     if not m:
         return None
@@ -50,7 +50,7 @@ def parse_postcode(text: str):
 
 
 def split_country(text: str):
-    """'Paris, FR' -> ('Paris', 'FR'); sonst (text, None)."""
+    """'Paris, FR' -> ('Paris', 'FR'); otherwise (text, None)."""
     m = COUNTRY_SUFFIX_RE.match(text.strip())
     if m:
         return m.group("name").strip(), m.group("cc").upper()
@@ -126,7 +126,7 @@ class Geocoder:
         except OSError:
             pass
 
-    # ---- Dienste -------------------------------------------------------
+    # ---- Services -------------------------------------------------------
     def _open_meteo(self, name: str, country: str | None, limit: int, postcode: str | None = None):
         params = {"name": name, "count": max(limit, 1), "language": self.lang, "format": "json"}
         if country:
@@ -137,7 +137,7 @@ class Geocoder:
                 if r.get("latitude") is not None and r.get("longitude") is not None]
 
     def _nominatim(self, params: dict, limit: int, postcode: str | None = None):
-        # Nutzungsrichtlinie: höchstens eine Anfrage pro Sekunde
+        # usage policy: at most one request per second
         wait = 1.0 - (time.monotonic() - self._last_nominatim)
         if wait > 0:
             time.sleep(wait)
@@ -148,7 +148,7 @@ class Geocoder:
         results = data if isinstance(data, list) else []
         return [from_nominatim(r, postcode) for r in results if r.get("lat") and r.get("lon")]
 
-    # ---- Öffentliche API ----------------------------------------------
+    # ---- Public API ---------------------------------------------------
     def search(self, query: str, country: str | None = None, limit: int = 10) -> list[Location]:
         query = query.strip()
         coords = parse_coords(query)

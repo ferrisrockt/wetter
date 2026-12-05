@@ -1,6 +1,6 @@
-"""Sonnenauf- und -untergang (Almanac-Algorithmus, Genauigkeit ca. 1–2 Minuten).
+"""Sunrise and sunset (Almanac algorithm, accurate to about 1-2 minutes).
 
-Wird genutzt, wenn ein Wetterdienst keine Sonnenzeiten liefert (z. B. Bright Sky).
+Used when a weather provider does not supply sun times (e.g. Bright Sky).
 """
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, timedelta
 
-ZENITH = 90.833  # offizieller Sonnenauf-/untergang inkl. Refraktion
+ZENITH = 90.833  # official sunrise/sunset including refraction
 
 
 def _sin(deg: float) -> float:
@@ -24,7 +24,7 @@ def _tan(deg: float) -> float:
 
 
 def _event_utc(day: date, lat: float, lon: float, rising: bool):
-    """Uhrzeit (Stunden, UTC) des Ereignisses oder 'polar_night' / 'midnight_sun'."""
+    """Time of the event (hours, UTC) or 'polar_night' / 'midnight_sun'."""
     lat = max(-89.9, min(89.9, lat))
     n = day.timetuple().tm_yday
     lng_hour = lon / 15.0
@@ -50,9 +50,9 @@ def _event_utc(day: date, lat: float, lon: float, rising: bool):
 
 
 def sun_times(day: date, lat: float, lon: float, utc_offset: int):
-    """(sunrise, sunset, note) als lokale Zeiten ohne tzinfo.
+    """(sunrise, sunset, note) as local times without tzinfo.
 
-    note ist None oder 'polar_night' / 'midnight_sun' (dann sind beide Zeiten None).
+    note is None or 'polar_night' / 'midnight_sun' (both times are None then).
     """
     rise = _event_utc(day, lat, lon, True)
     sset = _event_utc(day, lat, lon, False)

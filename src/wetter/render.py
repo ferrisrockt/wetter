@@ -1,4 +1,4 @@
-"""Textausgabe für das Terminal."""
+"""Text output for the terminal."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def icon_mode(setting: str, stream=None) -> str:
     if "utf" not in encoding:
         return "ascii"
     if os.name == "nt" and not (os.environ.get("WT_SESSION") or os.environ.get("TERM_PROGRAM")):
-        return "ascii"  # klassische Windows-Konsole kann keine Emoji darstellen
+        return "ascii"  # the classic Windows console cannot display emoji
     return "emoji"
 
 
@@ -70,13 +70,13 @@ class Fmt:
         self.units = opts.units
         self.de = get_language() == "de"
 
-    # -- Stil -------------------------------------------------------------
+    # -- Style ------------------------------------------------------------
     def style(self, text: str, *codes: str) -> str:
         if not self.opts.color or not codes or not text:
             return text
         return "\x1b[" + ";".join(codes) + "m" + text + "\x1b[0m"
 
-    # -- Zahlen ------------------------------------------------------------
+    # -- Numbers ----------------------------------------------------------
     def num(self, value: float, digits: int = 0) -> str:
         text = f"{value:.{digits}f}"
         if text.startswith("-") and float(text) == 0:
@@ -188,7 +188,7 @@ class Fmt:
 
 def table(headers: list[str], rows: list[list[str]], align: str, indent: str = "  ",
           fmt: Fmt | None = None) -> list[str]:
-    """Einfache Tabelle; align: Zeichen je Spalte, 'l' oder 'r'. Letzte Spalte unbegrenzt."""
+    """Simple table; align: one char per column, 'l' or 'r'. The last column is unbounded."""
     widths = [vlen(h) for h in headers]
     for row in rows:
         for i, cell in enumerate(row):
@@ -329,7 +329,7 @@ def _select_hours(fc: Forecast, opts: RenderOptions) -> dict[date, list[Hour]]:
     last_day = now.date() + timedelta(days=opts.hourly_days - 1)
     groups: dict[date, list[Hour]] = {}
     for h in fc.hours:
-        if h.time + timedelta(hours=step) <= now:  # Zeitraum bereits vorbei
+        if h.time + timedelta(hours=step) <= now:  # period already over
             continue
         if h.time.date() > last_day:
             continue

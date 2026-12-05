@@ -1,67 +1,67 @@
 # wetter
 
-Wetter auf der Kommandozeile für Linux und Windows. Reines Python (3.11+), ohne externe Abhängigkeiten.
+Weather on the command line for Linux and Windows. Pure Python (3.11+) with no external dependencies.
 
-- **Orte:** Stadtname, Postleitzahl, Koordinaten oder Alias (Favorit) aus der Konfiguration
-- **Daten:** aktuelles Wetter, Stundenwerte (heute oder mehrere Tage), Vorhersage über mehrere Tage
-- **Werte:** Temperatur (auch gefühlt), Wind und Böen, Niederschlag und Wahrscheinlichkeit, Luftfeuchte, UV-Index, Sonnenauf- und -untergang
-- **Wetterwarnungen:** amtliche DWD-Warnungen für Deutschland, weltweit über WeatherAPI.com oder OpenWeatherMap One Call
-- **Wetterdienste:** Open-Meteo, Bright Sky (DWD), OpenWeatherMap, WeatherAPI.com und wttr.in, wählbar und konfigurierbar
-- **Sprache und Einheiten:** Deutsch oder Englisch; °C/°F, km/h, m/s, mph, Knoten oder Beaufort, mm oder inch; einstellbar pro Land, pro Alias oder per Option
+- **Locations:** city name, postal code, coordinates or an alias (favourite) from the configuration
+- **Data:** current weather, hourly values (today or several days), multi-day forecast
+- **Values:** temperature (including feels-like), wind and gusts, precipitation and its probability, humidity, UV index, sunrise and sunset
+- **Weather warnings:** official DWD warnings for Germany, worldwide via WeatherAPI.com or OpenWeatherMap One Call
+- **Providers:** Open-Meteo, Bright Sky (DWD), OpenWeatherMap, WeatherAPI.com and wttr.in, selectable and configurable
+- **Language and units:** English or German; °C/°F, km/h, m/s, mph, knots or Beaufort, mm or inch; configurable per country, per alias or by option
 
-## Beispiele
+## Examples
 
 ```sh
 wetter Berlin
-wetter 10115                     # PLZ, Land aus der Konfiguration (Standard: DE)
-wetter AT-1010 "Paris, FR"       # mehrere Orte, Land explizit angegeben
-wetter 8010 -c AT                # PLZ in Österreich
-wetter home                      # Alias
-wetter home -H 3 -s 3            # Stundenwerte für 3 Tage im 3-Stunden-Raster
-wetter München -d 10 -H 0        # 10 Tage Vorhersage, keine Stundenwerte
-wetter Hamburg -n                # nur aktuelles Wetter und Warnungen
-wetter München -p brightsky      # DWD-Daten
+wetter 10115                     # postal code, country from the configuration (default: DE)
+wetter AT-1010 "Paris, FR"       # several locations, explicit country
+wetter 8010 -c AT                # postal code in Austria
+wetter home                      # alias
+wetter home -H 3 -s 3            # hourly values for 3 days in 3-hour steps
+wetter Munich -d 10 -H 0         # 10-day forecast, no hourly values
+wetter Hamburg -n                # current weather and warnings only
+wetter Munich -p brightsky       # DWD data
 wetter "New York, US" -u imperial -l en
-wetter 52.52,13.41 --json        # Koordinaten, Ausgabe als JSON
-wetter --search Neustadt         # Treffer der Ortssuche anzeigen
+wetter 52.52,13.41 --json        # coordinates, JSON output
+wetter --search Neustadt         # show the matches of the location search
 wetter --add-alias oma 8010 -c AT
 wetter --list-providers
 ```
 
-Ortsnamen mit Leerzeichen in Anführungszeichen setzen (`wetter "Frankfurt am Main"`). Ohne Anführungszeichen wird jedes Wort als eigener Ort abgefragt. Koordinaten mit Minuszeichen brauchen ein `--` davor: `wetter -- -33.92,18.42`.
+Put place names containing spaces in quotes (`wetter "Frankfurt am Main"`). Without quotes every word is queried as a separate location. Coordinates with a minus sign need a `--` before them: `wetter -- -33.92,18.42`.
 
-## Wetterdienste
+## Weather providers
 
-| Name             | API-Key | Tage | Stundenraster | UV   | Warnungen        | Gebiet      |
-|------------------|---------|------|---------------|------|------------------|-------------|
-| `open-meteo`     | nein    | 16   | 1 h           | ja   | –                | weltweit    |
-| `brightsky`      | nein    | 10   | 1 h           | nein | ja (DWD)         | Deutschland |
-| `openweathermap` | ja      | 5/8  | 3 h / 1 h     | One Call | nur One Call 3.0 | weltweit |
-| `weatherapi`     | ja      | 3    | 1 h           | ja   | ja               | weltweit    |
-| `wttr`           | nein    | 3    | 3 h           | ja   | –                | weltweit    |
+| Name             | API key | Days | Hourly step | UV       | Warnings          | Coverage  |
+|------------------|---------|------|-------------|----------|-------------------|-----------|
+| `open-meteo`     | no      | 16   | 1 h         | yes      | –                 | worldwide |
+| `brightsky`      | no      | 10   | 1 h         | no       | yes (DWD)         | Germany   |
+| `openweathermap` | yes     | 5/8  | 3 h / 1 h   | One Call | One Call 3.0 only | worldwide |
+| `weatherapi`     | yes     | 3    | 1 h         | yes      | yes               | worldwide |
+| `wttr`           | no      | 3    | 3 h         | yes      | –                 | worldwide |
 
-Mit `alerts = "auto"`, der Voreinstellung, kommen die Warnungen vom gewählten Dienst. Liefert der Dienst keine, werden für Orte in Deutschland automatisch die DWD-Warnungen über Bright Sky abgefragt. So lassen sich z. B. Open-Meteo-Vorhersage und DWD-Warnungen kombinieren.
+With `alerts = "auto"`, the default, warnings come from the selected provider. If the provider has none, the DWD warnings are fetched via Bright Sky for locations in Germany. This way an Open-Meteo forecast can be combined with DWD warnings.
 
-Fehlen bei einem Dienst Werte, ergänzt wetter sie so weit möglich: Sonnenzeiten werden astronomisch berechnet, die gefühlte Temperatur über Windchill bzw. Hitzeindex, Tageswerte aus den Stundenwerten. Was ein Dienst gar nicht liefert, etwa UV bei Bright Sky, wird als `–` angezeigt.
+When a provider lacks values, wetter fills them in where possible: sun times are calculated astronomically, the feels-like temperature via wind chill or heat index, and daily values from the hourly values. Anything a provider does not supply at all, such as UV at Bright Sky, is shown as `–`.
 
-## Konfiguration
+## Configuration
 
 ```sh
-wetter --init-config     # legt eine kommentierte Beispielkonfiguration an
-wetter --config-path     # zeigt den Pfad
+wetter --init-config     # creates a commented example configuration
+wetter --config-path     # shows the path
 ```
 
-- Linux: `~/.config/wetter/config.toml`, systemweit `/etc/wetter/config.toml`
+- Linux: `~/.config/wetter/config.toml`, system-wide `/etc/wetter/config.toml`
 - Windows: `%APPDATA%\wetter\config.toml`
-- anderer Pfad: `--config DATEI` oder Umgebungsvariable `WETTER_CONFIG`
+- other path: `--config FILE` or environment variable `WETTER_CONFIG`
 
 ```toml
 [general]
 provider = "open-meteo"
 language = "auto"          # auto | de | en
-units = "metric"           # metric | imperial | uk | si | auto (nach Land)
-# wind = "m/s"             # einzelne Einheit überschreiben
-country = "DE"             # Standard-Land für Postleitzahlen
+units = "metric"           # metric | imperial | uk | si | auto (by country)
+# wind = "m/s"             # override a single unit
+country = "DE"             # default country for postal codes
 default_location = "home"
 days = 5
 hourly_days = 1
@@ -69,9 +69,9 @@ hourly_days = 1
 [aliases]
 home = "10115"
 oma = { query = "8010", country = "AT" }
-huette = { lat = 47.4211, lon = 10.9853, name = "Zugspitze", provider = "brightsky" }
+hut = { lat = 47.4211, lon = 10.9853, name = "Zugspitze", provider = "brightsky" }
 
-[countries.US]             # gilt für alle Orte in den USA
+[countries.US]             # applies to all locations in the USA
 units = "imperial"
 language = "en"
 
@@ -79,58 +79,58 @@ language = "en"
 provider = "brightsky"
 
 [providers.openweathermap]
-api_key = "…"              # oder Umgebungsvariable WETTER_OPENWEATHERMAP_KEY
+api_key = "…"              # or environment variable WETTER_OPENWEATHERMAP_KEY
 onecall = false
 
 [providers.weatherapi]
-api_key = "…"              # oder WETTER_WEATHERAPI_KEY
+api_key = "…"              # or WETTER_WEATHERAPI_KEY
 ```
 
-Vorrang (spätere gewinnt): Voreinstellungen → `[general]` → `[countries.XX]` → Alias → Kommandozeile.
+Precedence (later wins): defaults → `[general]` → `[countries.XX]` → alias → command line.
 
-Gefundene Orte werden zwischengespeichert, unter Linux in `~/.cache/wetter/geocode.json`, unter Windows in `%LOCALAPPDATA%\wetter\cache`. Ein Ort wird also nur einmal gesucht. Abschalten lässt sich das mit `cache = false`.
+Locations that were found are cached, on Linux in `~/.cache/wetter/geocode.json`, on Windows in `%LOCALAPPDATA%\wetter\cache`. Each location is therefore searched only once. Turn this off with `cache = false`.
 
 ## Installation
 
-### Linux: Skript
+### Linux: script
 
 ```sh
-./install.sh                  # für den aktuellen Benutzer nach ~/.local
-sudo ./install.sh --system    # systemweit nach /usr/local
+./install.sh                  # for the current user into ~/.local
+sudo ./install.sh --system    # system-wide into /usr/local
 ./install.sh --uninstall
-./install.sh --pipx           # alternativ über pipx
+./install.sh --pipx           # alternatively via pipx
 ```
 
-### Linux: Pakete
+### Linux: packages
 
-Alle Pakete installieren nach `/usr/lib/wetter` mit dem Startskript `/usr/bin/wetter`. Sie hängen nur von `python3 >= 3.11` ab.
+All packages install into `/usr/lib/wetter` with the launcher `/usr/bin/wetter`. They depend only on `python3 >= 3.11`.
 
-| Distribution          | Bauen                                                                                         | Installieren |
-|-----------------------|-----------------------------------------------------------------------------------------------|--------------|
-| Debian/Ubuntu         | `make deb` → `dist/wetter_0.1.0-1_all.deb`                                                     | `sudo apt install ./dist/wetter_0.1.0-1_all.deb` |
-| Arch                  | `cd packaging/arch && makepkg -si` (oder `make arch` → `dist/`)                                  | (macht `makepkg -si`) |
-| Fedora/openSUSE/RHEL  | `make dist && rpmbuild -ta dist/wetter-0.1.0.tar.gz`                                           | `sudo dnf install ~/rpmbuild/RPMS/noarch/wetter-*.rpm` |
-| Alpine                | `make dist && cp dist/wetter-*.tar.gz packaging/alpine/ && cd packaging/alpine && abuild checksum && abuild -r` | `apk add --allow-untrusted …` |
+| Distribution         | Build                                                                                         | Install |
+|----------------------|-----------------------------------------------------------------------------------------------|---------|
+| Debian/Ubuntu        | `make deb` → `dist/wetter_0.1.0-1_all.deb`                                                     | `sudo apt install ./dist/wetter_0.1.0-1_all.deb` |
+| Arch                 | `cd packaging/arch && makepkg -si` (or `make arch` → `dist/`)                                  | (done by `makepkg -si`) |
+| Fedora/openSUSE/RHEL | `make dist && rpmbuild -ta dist/wetter-0.1.0.tar.gz`                                           | `sudo dnf install ~/rpmbuild/RPMS/noarch/wetter-*.rpm` |
+| Alpine               | `make dist && cp dist/wetter-*.tar.gz packaging/alpine/ && cd packaging/alpine && abuild checksum && abuild -r` | `apk add --allow-untrusted …` |
 
-Hinweis: Ubuntu 22.04 hat nur Python 3.10. Dort `python3.11` nachinstallieren oder pipx mit einem neueren Python verwenden.
+Note: Ubuntu 22.04 only ships Python 3.10. Install `python3.11` there, or use pipx with a newer Python.
 
 ### Windows
 
-- **Skript** (benötigt Python 3.11+, z. B. `winget install Python.Python.3.12`):
+- **Script** (needs Python 3.11+, e.g. `winget install Python.Python.3.12`):
   ```powershell
   powershell -ExecutionPolicy Bypass -File install.ps1
   ```
-- **Pakete bauen**: `packaging\windows\build.ps1` erzeugt
-  - `dist\wetter-0.1.0.pyz`: Einzeldatei, Aufruf mit `py wetter-0.1.0.pyz Berlin`
-  - `dist\wetter.exe`: eigenständige EXE, kein Python nötig (PyInstaller)
-  - `dist\wetter-0.1.0-setup.exe`: Installer mit PATH-Eintrag, nur wenn Inno Setup 6 installiert ist
+- **Building packages**: `packaging\windows\build.ps1` creates
+  - `dist\wetter-0.1.0.pyz`: single file, run with `py wetter-0.1.0.pyz Berlin`
+  - `dist\wetter.exe`: standalone EXE, no Python needed (PyInstaller)
+  - `dist\wetter-0.1.0-setup.exe`: installer that adds wetter to PATH, only if Inno Setup 6 is installed
 - **pip/pipx**: `pipx install .`
 
-Emoji-Symbole erscheinen im Windows Terminal. In der alten Konsole (conhost) werden automatisch ASCII-Symbole verwendet; erzwingen lässt sich das mit `--icons ascii`.
+Emoji icons appear in Windows Terminal. The classic console (conhost) automatically uses ASCII symbols; force this with `--icons ascii`.
 
-## Entwicklung
+## Development
 
 ```sh
-make test                         # Unit-Tests (ohne Netzwerk)
+make test                         # unit tests (no network)
 PYTHONPATH=src python3 -m wetter Berlin
 ```

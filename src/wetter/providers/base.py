@@ -13,9 +13,9 @@ class Provider:
     title = ""
     homepage = ""
     max_days = 7
-    step = 1                 # Raster der Stundenwerte in Stunden
+    step = 1                 # interval of hourly values in hours
     has_uv = True
-    alerts_mode = "no"       # "yes" | "no" | Schlüssel für Hinweis (z. B. "alerts.onecall")
+    alerts_mode = "no"       # "yes" | "no" | i18n key for a note (e.g. "alerts.onecall")
     needs_key = False
     key_env: tuple[str, ...] = ()
     coverage = "cov.world"
@@ -25,7 +25,7 @@ class Provider:
         self.lang = lang
         self.timeout = timeout
 
-    # Liefert dieser Dienst (mit den aktuellen Einstellungen) Warnungen?
+    # Does this provider (with the current settings) supply warnings?
     @property
     def has_alerts(self) -> bool:
         return self.alerts_mode == "yes"
@@ -59,7 +59,7 @@ class Provider:
 
 
 def series(block: dict, name: str, length: int) -> list:
-    """Spalte aus einem spaltenorientierten Block (Open-Meteo), sonst Liste aus None."""
+    """Column from a column-oriented block (Open-Meteo), otherwise a list of None."""
     values = block.get(name) if isinstance(block, dict) else None
     if not isinstance(values, list) or len(values) != length:
         return [None] * length

@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-  Installiert wetter unter Windows fuer den aktuellen Benutzer.
+  Installs wetter on Windows for the current user.
 
 .DESCRIPTION
-  Kopiert das Programm nach %LOCALAPPDATA%\Programs\wetter, legt dort wetter.cmd an
-  und traegt den Ordner in den Benutzer-PATH ein. Benoetigt Python 3.11+ (python.org oder
-  "winget install Python.Python.3.12"). Optional wird tzdata per pip installiert.
+  Copies the program to %LOCALAPPDATA%\Programs\wetter, creates wetter.cmd there
+  and adds the folder to the user PATH. Requires Python 3.11+ (python.org or
+  "winget install Python.Python.3.12"). tzdata is installed via pip if possible.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File install.ps1
@@ -29,11 +29,11 @@ function Set-UserPath([string]$dir, [bool]$add) {
 if ($Uninstall) {
     if (Test-Path $Target) { Remove-Item -Recurse -Force $Target }
     Set-UserPath $Target $false
-    Write-Host "wetter entfernt. Konfiguration in $env:APPDATA\wetter bleibt erhalten."
+    Write-Host "wetter removed. Configuration in $env:APPDATA\wetter is kept."
     exit 0
 }
 
-# Python finden (py-Launcher bevorzugt)
+# Find Python (prefer the py launcher)
 $python = $null
 foreach ($candidate in @(@("py", "-3"), @("python"), @("python3"))) {
     $exe = $candidate[0]
@@ -48,7 +48,7 @@ foreach ($candidate in @(@("py", "-3"), @("python"), @("python3"))) {
     }
 }
 if (-not $python) {
-    Write-Error "Python 3.11 oder neuer wird benoetigt (z. B. 'winget install Python.Python.3.12')."
+    Write-Error "Python 3.11 or newer is required (e.g. 'winget install Python.Python.3.12')."
 }
 
 New-Item -ItemType Directory -Force -Path (Join-Path $Target "lib\wetter\providers") | Out-Null
@@ -63,9 +63,9 @@ set "PYTHONPATH=%~dp0lib;%PYTHONPATH%"
 "@
 Set-Content -Path (Join-Path $Target "wetter.cmd") -Value $launcher -Encoding ASCII
 
-# Zeitzonendaten (Windows hat keine IANA-Datenbank); Fehler sind nicht kritisch
+# Timezone data (Windows has no IANA database); failures are not critical
 try { & $python -m pip install --user --quiet tzdata 2>$null } catch { }
 
 Set-UserPath $Target $true
-Write-Host "wetter installiert: $Target\wetter.cmd"
-Write-Host "Neues Terminal oeffnen, dann z. B.:  wetter Berlin   oder   wetter --init-config"
+Write-Host "wetter installed: $Target\wetter.cmd"
+Write-Host "Open a new terminal, then e.g.:  wetter Berlin   or   wetter --init-config"

@@ -1,4 +1,4 @@
-"""Tests ohne Netzwerk: python -m unittest discover -s tests"""
+"""Tests without network access: python -m unittest discover -s tests"""
 
 import os
 import sys

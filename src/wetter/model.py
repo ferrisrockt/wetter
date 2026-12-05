@@ -1,7 +1,7 @@
-"""Einheitliches Datenmodell, auf das alle Wetterdienste abgebildet werden.
+"""Common data model that every weather provider is mapped to.
 
-Interne Einheiten: °C, km/h, mm, %, Grad (Windrichtung, aus der der Wind kommt).
-Alle Zeiten sind lokale Ortszeiten des abgefragten Orts ohne tzinfo.
+Internal units: °C, km/h, mm, %, degrees (direction the wind comes from).
+All times are local times of the queried location without tzinfo.
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ class Forecast:
     hours: list[Hour] = field(default_factory=list)
     days: list[Day] = field(default_factory=list)
     alerts: list[Alert] = field(default_factory=list)
-    alerts_source: str | None = None  # None = Warnungen nicht verfügbar
+    alerts_source: str | None = None  # None = warnings not available
     utc_offset: int | None = None
     hourly_step: int = 1
     notes: list[str] = field(default_factory=list)

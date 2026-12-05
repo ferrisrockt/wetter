@@ -1,4 +1,4 @@
-"""Einheiten, Voreinstellungen pro Land und Umrechnung."""
+"""Units, per-country presets and conversion."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ PRESETS = {
     "uk": Units("C", "mph", "mm"),
 }
 
-# Für units = "auto": Einheitensystem nach Land des abgefragten Orts.
+# For units = "auto": unit system by the country of the queried location.
 COUNTRY_PRESETS = {
     "US": "imperial", "LR": "imperial", "MM": "imperial",
     "PR": "imperial", "GU": "imperial", "VI": "imperial", "AS": "imperial", "MP": "imperial",
@@ -82,7 +82,7 @@ def convert_temp(celsius: float, unit: str) -> float:
     return celsius * 9.0 / 5.0 + 32.0 if unit == "F" else celsius
 
 
-_BEAUFORT_LIMITS = (1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118)  # km/h, Obergrenzen
+_BEAUFORT_LIMITS = (1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118)  # km/h, upper bounds
 
 
 def convert_wind(kmh: float, unit: str) -> float:

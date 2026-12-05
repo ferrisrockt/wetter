@@ -1,4 +1,4 @@
-"""Kleine Hilfsfunktionen für Zahlen und Zeiten."""
+"""Small helpers for numbers and times."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta, timezone
 
 
 def fnum(value) -> float | None:
-    """Wandelt Zahlen oder Zahl-Strings in float um, sonst None."""
+    """Convert numbers or numeric strings to float, otherwise None."""
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
@@ -30,7 +30,7 @@ def parse_iso(text) -> datetime | None:
 
 
 def naive_local(dt: datetime | None, utc_offset: int | None) -> datetime | None:
-    """Zeit mit Zeitzone -> lokale Ortszeit ohne Zeitzone."""
+    """Timezone-aware time -> local time of the location without tzinfo."""
     if dt is None or dt.tzinfo is None:
         return dt
     if utc_offset is None:
@@ -56,7 +56,7 @@ def zone_offset(tzname: str | None) -> int | None:
         from zoneinfo import ZoneInfo
 
         off = datetime.now(ZoneInfo(tzname)).utcoffset()
-    except Exception:  # zoneinfo fehlt (z. B. Windows ohne tzdata) oder unbekannte Zone
+    except Exception:  # zoneinfo missing (e.g. Windows without tzdata) or unknown zone
         return None
     return int(off.total_seconds()) if off is not None else None
 
@@ -70,7 +70,7 @@ def location_now(utc_offset: int | None, tzname: str | None = None) -> datetime:
 
 
 def round_offset(seconds: float) -> int:
-    """Rundet eine Zeitdifferenz auf 15 Minuten (Zeitzonen-Offset)."""
+    """Round a time difference to 15 minutes (timezone offset)."""
     return int(round(seconds / 900.0)) * 900
 
 
@@ -78,7 +78,7 @@ _CLOCK_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$")
 
 
 def clock_on(day: date, text) -> datetime | None:
-    """'08:03 AM' oder '20:15' am Tag `day`; None bei 'No sunrise' u. ä."""
+    """'08:03 AM' or '20:15' on `day`; None for 'No sunrise' and similar."""
     if not text:
         return None
     m = _CLOCK_RE.match(str(text).strip())

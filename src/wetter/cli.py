@@ -1,4 +1,4 @@
-"""Kommandozeile: wetter [ORT ...] [Optionen]"""
+"""Command line: wetter [LOCATION ...] [options]"""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from .providers import PROVIDERS, get_provider
 from .render import Fmt, RenderOptions, icon_mode, render, table, use_color
 from .units import PRECIP_UNITS, WIND_UNITS, resolve_units
 
-# grobe Umrandung Deutschlands, falls bei Koordinaten-Eingabe kein Land bekannt ist
+# rough bounding box of Germany, used when coordinates come without a country
 _DE_BBOX = (47.2, 55.1, 5.8, 15.1)
 
 
@@ -28,7 +28,7 @@ def setup_console() -> None:
             stream.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[attr-defined]
         except (AttributeError, ValueError, OSError):
             pass
-    if os.name == "nt":  # ANSI-Farben in der Windows-Konsole aktivieren
+    if os.name == "nt":  # enable ANSI colours in the Windows console
         try:
             import ctypes
 
@@ -49,16 +49,16 @@ def build_parser(user_config_path) -> argparse.ArgumentParser:
         epilog=t("help.epilog", path=user_config_path),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("locations", nargs="*", metavar="ORT", help=t("help.locations"))
+    parser.add_argument("locations", nargs="*", metavar="LOCATION", help=t("help.locations"))
     parser.add_argument("-p", "--provider", help=t("help.provider", names=", ".join(PROVIDERS)))
     parser.add_argument("-d", "--days", type=int, help=t("help.days"))
-    parser.add_argument("-H", "--hourly", type=int, dest="hourly_days", metavar="TAGE",
+    parser.add_argument("-H", "--hourly", type=int, dest="hourly_days", metavar="DAYS",
                         help=t("help.hourly"))
-    parser.add_argument("-s", "--step", type=int, dest="hourly_step", metavar="STD",
+    parser.add_argument("-s", "--step", type=int, dest="hourly_step", metavar="HOURS",
                         help=t("help.step"))
     parser.add_argument("-n", "--now", action="store_true", help=t("help.now"))
     parser.add_argument("-c", "--country", metavar="CC", help=t("help.country"))
-    parser.add_argument("--alerts", metavar="QUELLE", help=t("help.alerts"))
+    parser.add_argument("--alerts", metavar="SOURCE", help=t("help.alerts"))
     parser.add_argument("--no-alerts", action="store_true", help=t("help.no_alerts"))
 
     units = parser.add_argument_group(t("group.units"))
@@ -77,7 +77,7 @@ def build_parser(user_config_path) -> argparse.ArgumentParser:
     out.add_argument("-v", "--verbose", action="store_true", help=t("help.verbose"))
 
     admin = parser.add_argument_group(t("group.admin"))
-    admin.add_argument("--config", metavar="DATEI", help=t("help.config"))
+    admin.add_argument("--config", metavar="FILE", help=t("help.config"))
     admin.add_argument("--init-config", action="store_true", help=t("help.init_config"))
     admin.add_argument("--config-path", action="store_true", help=t("help.config_path"))
     admin.add_argument("--list-providers", action="store_true", help=t("help.list_providers"))
@@ -138,7 +138,7 @@ def fetch(loc: Location, settings: dict, cfg: config.Config, lang: str) -> Forec
     if source in ("none", "off", "false", "no"):
         fc.alerts, fc.alerts_source = [], None
     elif source == "auto":
-        if fc.alerts_source is None:  # sonst kamen die Warnungen schon mit der Vorhersage
+        if fc.alerts_source is None:  # otherwise the warnings already came with the forecast
             if provider.has_alerts:
                 alerts_provider = provider
             elif _in_germany(loc):
@@ -215,7 +215,7 @@ def run(argv=None) -> int:
     pre.add_argument("-l", "--lang")
     pre_args, _ = pre.parse_known_args(argv)
 
-    # Sprache vorab bestimmen, damit auch Konfigurationsfehler übersetzt sind
+    # determine the language early so configuration errors are translated too
     set_language(resolve_language(pre_args.lang))
     cfg = config.load(pre_args.config)
     set_language(resolve_language(pre_args.lang or cfg.general.get("language")))

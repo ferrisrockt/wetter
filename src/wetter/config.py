@@ -1,4 +1,4 @@
-"""Laden der TOML-Konfiguration, Einstellungs-Auflösung und Aliase."""
+"""Loading the TOML configuration, resolving settings and aliases."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ DEFAULTS: dict = {
 }
 
 INT_KEYS = ("days", "hourly_days", "hourly_step", "timeout")
-# Schlüssel, die ein Alias bzw. [countries.XX] überschreiben darf
+# keys that an alias or [countries.XX] may override
 OVERRIDE_KEYS = tuple(k for k in DEFAULTS if k != "default_location")
 ALIAS_LOCATION_KEYS = ("query", "lat", "lon", "name", "region", "timezone", "postcode")
 
@@ -117,7 +117,7 @@ def load(path: str | None = None) -> Config:
 
 def effective(cfg: Config, country: str | None = None, alias_over: dict | None = None,
               cli_over: dict | None = None) -> dict:
-    """Effektive Einstellungen: Defaults < [general] < [countries.XX] < Alias < CLI."""
+    """Effective settings: defaults < [general] < [countries.XX] < alias < CLI."""
     settings = dict(DEFAULTS)
     settings.update({k: v for k, v in cfg.general.items() if k in DEFAULTS})
     if country:
@@ -142,7 +142,7 @@ def example_config() -> str:
 
 
 def init_config(path: Path) -> bool:
-    """Schreibt die Beispielkonfiguration; False, wenn die Datei schon existiert."""
+    """Write the example configuration; False if the file already exists."""
     if path.exists():
         return False
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -162,7 +162,7 @@ def _toml_str(value: str) -> str:
 
 
 def add_alias(cfg: Config, name: str, loc: Location, extra: dict | None = None) -> Path:
-    """Hängt [aliases.NAME] mit den aufgelösten Koordinaten an die Benutzerkonfiguration an."""
+    """Append [aliases.NAME] with the resolved coordinates to the user configuration."""
     path = cfg.user_path
     existing, _ = cfg.find_alias(name)
     if existing is not None:
@@ -188,7 +188,7 @@ def add_alias(cfg: Config, name: str, loc: Location, extra: dict | None = None) 
 
 
 def alias_entry(cfg: Config, name: str):
-    """(Location|None, Suchbegriff|None, Land, Overrides, Anzeigename) für einen Alias, sonst None."""
+    """(Location|None, query|None, country, overrides, display name) for an alias, else None."""
     alias, entry = cfg.find_alias(name)
     if alias is None:
         return None

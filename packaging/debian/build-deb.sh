@@ -1,6 +1,6 @@
 #!/bin/sh
-# Baut dist/wetter_<version>_all.deb mit dpkg-deb (Debian 12+, Ubuntu 23.04+).
-# Python-Bytecode wird bei der Installation (postinst) erzeugt.
+# Builds dist/wetter_<version>_all.deb with dpkg-deb (Debian 12+, Ubuntu 23.04+).
+# Python bytecode is generated on installation (postinst).
 set -eu
 cd "$(dirname "$0")/../.."
 VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)
@@ -10,7 +10,7 @@ trap 'rm -rf "$STAGE"' EXIT
 chmod 755 "$STAGE"
 
 make install DESTDIR="$STAGE" PREFIX=/usr DOCDIR=/usr/share/doc/wetter LICDIR=/usr/share/doc/wetter >/dev/null
-# Debian legt die Lizenz als copyright-Datei ab
+# Debian ships the license as the copyright file
 mv "$STAGE/usr/share/doc/wetter/LICENSE" "$STAGE/usr/share/doc/wetter/copyright"
 gzip -9n "$STAGE/usr/share/doc/wetter/README.md"
 

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Baut dist/wetter-<version>.pyz – eine einzelne, ausführbare Datei (Linux und Windows):
-#   python wetter.pyz Berlin        bzw. unter Linux direkt: ./wetter.pyz Berlin
+# Builds dist/wetter-<version>.pyz – a single executable file (Linux and Windows):
+#   python wetter.pyz Berlin        or on Linux directly: ./wetter.pyz Berlin
 set -eu
 cd "$(dirname "$0")/.."
 PYTHON=${PYTHON:-python3}

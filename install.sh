@@ -1,11 +1,11 @@
 #!/bin/sh
-# Installiert wetter ohne Paketmanager.
+# Installs wetter without a package manager.
 #
-#   ./install.sh                 für den aktuellen Benutzer (~/.local)
-#   sudo ./install.sh --system   systemweit (/usr/local)
-#   ./install.sh --prefix DIR    beliebiges Präfix
-#   ./install.sh --uninstall     wieder entfernen (mit denselben Optionen wie bei der Installation)
-#   ./install.sh --pipx          stattdessen über pipx installieren (falls vorhanden)
+#   ./install.sh                 for the current user (~/.local)
+#   sudo ./install.sh --system   system-wide (/usr/local)
+#   ./install.sh --prefix DIR    any prefix
+#   ./install.sh --uninstall     remove again (use the same options as for installing)
+#   ./install.sh --pipx          install via pipx instead (if available)
 set -eu
 
 cd "$(dirname "$0")"
@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
         --uninstall) ACTION=uninstall ;;
         --pipx) MODE=pipx ;;
         -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo "Unbekannte Option: $1" >&2; exit 2 ;;
+        *) echo "Unknown option: $1" >&2; exit 2 ;;
     esac
     shift
 done
@@ -37,7 +37,7 @@ find_python() {
 }
 
 if [ "$MODE" = pipx ]; then
-    command -v pipx >/dev/null 2>&1 || { echo "pipx nicht gefunden." >&2; exit 1; }
+    command -v pipx >/dev/null 2>&1 || { echo "pipx not found." >&2; exit 1; }
     if [ "$ACTION" = uninstall ]; then pipx uninstall wetter; else pipx install --force .; fi
     exit 0
 fi
@@ -48,29 +48,28 @@ BINDIR="$PREFIX/bin"
 if [ "$ACTION" = uninstall ]; then
     rm -rf "$LIBDIR" "$PREFIX/share/doc/wetter" "$PREFIX/share/licenses/wetter"
     rm -f "$BINDIR/wetter"
-    echo "wetter entfernt aus $PREFIX (Konfiguration in ~/.config/wetter bleibt erhalten)."
+    echo "wetter removed from $PREFIX (configuration in ~/.config/wetter is kept)."
     exit 0
 fi
 
-PY=$(find_python) || { echo "Python 3.11 oder neuer wird benötigt." >&2; exit 1; }
+PY=$(find_python) || { echo "Python 3.11 or newer is required." >&2; exit 1; }
 
-mkdir -p "$LIBDIR/wetter/providers" "$BINDIR" "$PREFIX/share/doc/wetter"
 rm -rf "$LIBDIR/wetter"
-mkdir -p "$LIBDIR/wetter/providers"
+mkdir -p "$LIBDIR/wetter/providers" "$BINDIR" "$PREFIX/share/doc/wetter"
 cp src/wetter/*.py src/wetter/config.example.toml "$LIBDIR/wetter/"
 cp src/wetter/providers/*.py "$LIBDIR/wetter/providers/"
 cp README.md src/wetter/config.example.toml "$PREFIX/share/doc/wetter/"
-# Startskript mit dem gefundenen Python
+# Launcher pinned to the Python interpreter found above
 PYPATH=$(command -v "$PY")
 sed -e "s|@LIBDIR@|$LIBDIR|g" -e "s|@BINDIR@|$BINDIR|g" \
     -e "1s|.*|#!$PYPATH|" packaging/wetter.in > "$BINDIR/wetter"
 chmod 755 "$BINDIR/wetter"
 "$PY" -m compileall -q "$LIBDIR/wetter" >/dev/null 2>&1 || true
 
-echo "wetter installiert: $BINDIR/wetter"
+echo "wetter installed: $BINDIR/wetter"
 case ":$PATH:" in
     *":$BINDIR:"*) ;;
-    *) echo "Hinweis: $BINDIR ist nicht im PATH. Ergänze z. B. in ~/.bashrc:"
+    *) echo "Note: $BINDIR is not in PATH. Add for example to ~/.bashrc:"
        echo "  export PATH=\"$BINDIR:\$PATH\"" ;;
 esac
-echo "Beispielkonfiguration anlegen: wetter --init-config"
+echo "Create an example configuration: wetter --init-config"

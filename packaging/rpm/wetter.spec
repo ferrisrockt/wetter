@@ -1,9 +1,9 @@
-# Bauen (Fedora/openSUSE/RHEL 9+):
+# Build (Fedora/openSUSE/RHEL 9+):
 #   make dist
 #   rpmbuild -ta dist/wetter-0.1.0.tar.gz
-# oder:  cp dist/wetter-0.1.0.tar.gz ~/rpmbuild/SOURCES/ && rpmbuild -bb packaging/rpm/wetter.spec
+# or:  cp dist/wetter-0.1.0.tar.gz ~/rpmbuild/SOURCES/ && rpmbuild -bb packaging/rpm/wetter.spec
 %global debug_package %{nil}
-# Python-Bytecode-Kompilierung übernimmt %install selbst
+# Python bytecode is compiled in %install
 %global __brp_python_bytecompile %{nil}
 
 Name:           wetter
@@ -28,7 +28,7 @@ WeatherAPI.com and wttr.in. German and English output, configurable units.
 %autosetup
 
 %build
-# nichts zu bauen (reines Python)
+# nothing to build (pure Python)
 
 %check
 python3 -m unittest discover -s tests
@@ -46,4 +46,4 @@ python3 -m compileall -q -d %{_prefix}/lib/%{name} %{buildroot}%{_prefix}/lib/%{
 
 %changelog
 * Sat Dec 05 2026 wetter maintainers - 0.1.0-1
-- Erste Version
+- Initial release

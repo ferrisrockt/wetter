@@ -1,4 +1,4 @@
-"""HTTP-Zugriff (nur Standardbibliothek). Proxy-Variablen wie HTTPS_PROXY werden beachtet."""
+"""HTTP access (standard library only). Proxy variables such as HTTPS_PROXY are honoured."""
 
 from __future__ import annotations
 

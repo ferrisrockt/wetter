@@ -1,10 +1,10 @@
-"""Ergänzt fehlende Werte einheitlich für alle Wetterdienste.
+"""Fill in missing values the same way for every weather provider.
 
-- Tageswerte aus Stundenwerten (falls der Dienst keine Tageswerte liefert)
-- Luftfeuchte-Mittel, UV-Maximum, Regenwahrscheinlichkeit pro Tag
-- gefühlte Temperatur (Windchill / Hitzeindex), falls nicht geliefert
-- Sonnenauf- und -untergang (berechnet), falls nicht geliefert
-- aktuelles Wetter aus dem passenden Stundenwert, falls nicht geliefert
+- daily values from hourly values (if the provider has no daily values)
+- mean humidity, maximum UV, precipitation probability per day
+- feels-like temperature (wind chill / heat index) if not supplied
+- sunrise and sunset (calculated) if not supplied
+- current weather from the matching hourly value if not supplied
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from .util import round_offset, zone_offset
 
 
 def apparent_temperature(temp, wind_kmh, humidity):
-    """Gefühlte Temperatur in °C (Windchill unter 10 °C, Hitzeindex ab 27 °C)."""
+    """Feels-like temperature in °C (wind chill below 10 °C, heat index from 27 °C)."""
     if temp is None:
         return None
     if temp <= 10.0 and wind_kmh is not None and wind_kmh > 4.8:
@@ -70,7 +70,7 @@ def days_from_hours(hours: list[Hour]) -> list[Day]:
     for i, d in enumerate(dates):
         hs = groups[d]
         if i == len(dates) - 1 and len(dates) > 1 and len(hs) < 3:
-            continue  # angeschnittener letzter Tag mit zu wenigen Werten
+            continue  # truncated last day with too few values
         precip = [h.precipitation for h in hs if h.precipitation is not None]
         windiest = max((h for h in hs if h.wind_speed is not None),
                        key=lambda h: h.wind_speed, default=None)
@@ -100,7 +100,7 @@ def detect_step(hours: list[Hour]) -> int:
 
 
 def hour_at(hours: list[Hour], when, step: int) -> Hour | None:
-    """Stundenwert, dessen Zeitraum `when` enthält."""
+    """Hourly value whose period contains `when`."""
     best = None
     for h in hours:
         if h.time <= when < h.time + timedelta(hours=step):
@@ -144,8 +144,8 @@ def enrich(fc: Forecast) -> Forecast:
                 d.condition = dominant([h.condition for h in _daytime(hs)])
             elif (d.condition in PRECIP and d.precipitation is not None
                   and d.precipitation < 0.1):
-                # Tagescode meldet Niederschlag (z. B. kurzer Niesel nachts), Menge aber 0 mm:
-                # dann den vorherrschenden trockenen Zustand der Tagesstunden zeigen
+                # Daily code reports precipitation (e.g. brief drizzle at night) but the amount is 0 mm:
+                # show the prevailing dry condition of the daytime hours instead
                 dry = [h.condition for h in _daytime(hs) if h.condition and h.condition not in PRECIP]
                 if dry:
                     d.condition = dominant(dry)

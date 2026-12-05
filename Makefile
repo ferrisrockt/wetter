@@ -1,8 +1,8 @@
-# wetter – Installation ohne pip (für Distributionspakete und install.sh)
+# wetter – installation without pip (for distribution packages and install.sh)
 #
 #   make install PREFIX=/usr DESTDIR=/tmp/pkg
 #   make test
-#   make deb | make pyz | make dist
+#   make deb | make arch | make pyz | make dist
 
 NAME     := wetter
 VERSION  := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)
@@ -19,7 +19,7 @@ SOURCES  := $(wildcard src/wetter/*.py) $(wildcard src/wetter/providers/*.py) sr
 .PHONY: all install uninstall test dist deb arch pyz clean
 
 all:
-	@echo "Ziele: install, uninstall, test, dist, deb, arch, pyz, clean"
+	@echo "Targets: install, uninstall, test, dist, deb, arch, pyz, clean"
 
 install:
 	install -d "$(DESTDIR)$(LIBDIR)/wetter/providers" "$(DESTDIR)$(BINDIR)" "$(DESTDIR)$(DOCDIR)"
@@ -37,13 +37,15 @@ uninstall:
 test:
 	$(PYTHON) -m unittest discover -s tests -v
 
-# Quell-Tarball für PKGBUILD / RPM / APKBUILD
+# Source tarball for RPM / APKBUILD
 dist: dist/$(NAME)-$(VERSION).tar.gz
 dist/$(NAME)-$(VERSION).tar.gz: $(SOURCES) Makefile README.md LICENSE pyproject.toml packaging/wetter.in
 	mkdir -p dist
-	tar --transform 's|^|$(NAME)-$(VERSION)/|' --exclude='__pycache__' -czf $@ \
+	tar --transform 's|^|$(NAME)-$(VERSION)/|' --exclude='__pycache__' \
+		--exclude='packaging/arch/src' --exclude='packaging/arch/pkg' --exclude='*.pkg.tar.*' -czf $@ \
 		src tests packaging Makefile README.md LICENSE pyproject.toml install.sh install.ps1
 
+# Arch package, built straight from this directory
 arch:
 	cd packaging/arch && makepkg -f
 	mkdir -p dist && mv packaging/arch/*.pkg.tar.* dist/
@@ -52,7 +54,7 @@ arch:
 deb:
 	packaging/debian/build-deb.sh
 
-# Einzeldatei für Windows/Linux: python wetter.pyz
+# Single file for Windows/Linux: python wetter.pyz
 pyz: dist/$(NAME)-$(VERSION).pyz
 dist/$(NAME)-$(VERSION).pyz: $(SOURCES)
 	packaging/build-pyz.sh

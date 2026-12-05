@@ -1,6 +1,6 @@
-"""WeatherAPI.com (https://www.weatherapi.com) – API-Key nötig (kostenlos: 3 Tage).
+"""WeatherAPI.com (https://www.weatherapi.com) – API key required (free tier: 3 days).
 
-Liefert stündliche Werte, UV-Index, Sonnenzeiten und weltweit Wetterwarnungen.
+Supplies hourly values, UV index, sun times and worldwide weather warnings.
 """
 
 from __future__ import annotations
@@ -123,7 +123,7 @@ class WeatherAPI(Provider):
     name = "weatherapi"
     title = "WeatherAPI.com"
     homepage = "https://www.weatherapi.com"
-    max_days = 3  # kostenloser Tarif; mit bezahltem Tarif über max_days erhöhbar
+    max_days = 3  # free tier; raise via max_days with a paid plan
     alerts_mode = "yes"
     needs_key = True
     key_env = ("WETTER_WEATHERAPI_KEY",)

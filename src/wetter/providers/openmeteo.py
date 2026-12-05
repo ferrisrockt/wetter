@@ -1,4 +1,4 @@
-"""Open-Meteo (https://open-meteo.com) – weltweit, kostenlos, ohne API-Key."""
+"""Open-Meteo (https://open-meteo.com) – worldwide, free, no API key."""
 
 from __future__ import annotations
 
@@ -95,7 +95,7 @@ def parse(data: dict, loc: Location, provider_title: str = "Open-Meteo") -> Fore
             sunset=parse_iso(dcols["sunset"][i]),
             condition=from_wmo(dcols["weather_code"][i]),
         ))
-        # Fehlen Sonnenzeiten (Polarnacht/Mitternachtssonne), berechnet enrich() sie.
+        # If sun times are missing (polar night/midnight sun), enrich() calculates them.
 
     return Forecast(location=loc, provider=provider_title, current=current, hours=hours,
                     days=days, utc_offset=offset)

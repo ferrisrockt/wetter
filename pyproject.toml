@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wetter"
 version = "0.1.0"
-description = "Wetter auf der Kommandozeile: aktuell, stündlich, Vorhersage, Sonne, UV und Warnungen von mehreren Wetterdiensten"
+description = "Weather on the command line: current, hourly, forecast, sun, UV and warnings from several providers"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-# Zeitzonendaten für Windows (Linux nutzt die System-Zeitzonen)
+# timezone data for Windows (Linux uses the system time zones)
 windows = ["tzdata; sys_platform == 'win32'"]
 
 [project.scripts]

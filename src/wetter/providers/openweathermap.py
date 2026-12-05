@@ -1,8 +1,8 @@
-"""OpenWeatherMap (https://openweathermap.org) – API-Key nötig.
+"""OpenWeatherMap (https://openweathermap.org) – API key required.
 
-Standard (kostenloser Key): aktuelles Wetter + 5-Tage-Vorhersage im 3-Stunden-Raster.
-onecall = true: One Call API 3.0 mit stündlichen Werten (48 h), 8 Tagen, UV-Index
-und Wetterwarnungen (eigenes Abo bei OpenWeatherMap nötig).
+Default (free key): current weather + 5-day forecast in 3-hour steps.
+onecall = true: One Call API 3.0 with hourly values (48 h), 8 days, UV index
+and weather warnings (separate OpenWeatherMap subscription required).
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ def _ms_to_kmh(value):
 
 
 def _precip(block, key: str):
-    """rain/snow: {'1h': x} bzw. {'3h': x} oder (One Call daily) direkt eine Zahl."""
+    """rain/snow: {'1h': x} or {'3h': x}, or (One Call daily) a plain number."""
     total = None
     for kind in ("rain", "snow"):
         value = block.get(kind)
@@ -91,7 +91,7 @@ def parse_free(cur: dict, fc_data: dict, loc: Location) -> Forecast:
 
     hours.sort(key=lambda h: h.time)
     days = days_from_hours(hours)
-    # Sonnenzeiten für heute aus den aktuellen Daten (übrige Tage berechnet enrich())
+    # today's sun times from the current data (enrich() calculates the other days)
     sys_ = cur.get("sys") or {}
     sunrise = from_unix(sys_.get("sunrise") or city.get("sunrise"), offset)
     sunset = from_unix(sys_.get("sunset") or city.get("sunset"), offset)

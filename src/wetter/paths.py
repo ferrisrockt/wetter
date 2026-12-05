@@ -1,4 +1,4 @@
-"""Speicherorte für Konfiguration und Cache (Linux/XDG und Windows)."""
+"""Locations of configuration and cache files (Linux/XDG and Windows)."""
 
 from __future__ import annotations
 

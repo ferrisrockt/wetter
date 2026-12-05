@@ -1,7 +1,7 @@
-"""Bright Sky (https://brightsky.dev) – freie JSON-API für Daten des Deutschen Wetterdienstes.
+"""Bright Sky (https://brightsky.dev) – free JSON API for German Weather Service (DWD) data.
 
-Vorhersage (MOSMIX) und Beobachtungen stündlich, amtliche DWD-Warnungen.
-Kein UV-Index und keine Sonnenzeiten (Sonnenzeiten werden berechnet).
+Hourly forecast (MOSMIX) and observations, official DWD warnings.
+No UV index and no sun times (sun times are calculated).
 """
 
 from __future__ import annotations
@@ -136,7 +136,7 @@ class BrightSky(Provider):
             current = parse_current(self._get("/current_weather",
                                               {"lat": params["lat"], "lon": params["lon"], "tz": tz}))
         except WetterError:
-            current = None  # Stundenwert wird später als aktuelles Wetter genutzt
+            current = None  # the hourly value is used as current weather later
         if not loc.timezone:
             loc.timezone = tz
         fc = Forecast(location=loc, provider=self.title, current=current, hours=hours,

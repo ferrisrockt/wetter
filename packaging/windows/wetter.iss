@@ -1,5 +1,5 @@
-; Inno-Setup-Skript fuer wetter (wird von build.ps1 aufgerufen)
-; Erwartet dist\wetter.exe (PyInstaller). Installation pro Benutzer, ohne Adminrechte.
+; Inno Setup script for wetter (called by build.ps1)
+; Expects dist\wetter.exe (PyInstaller). Per-user installation, no admin rights needed.
 
 #ifndef AppVersion
   #define AppVersion "0.1.0"

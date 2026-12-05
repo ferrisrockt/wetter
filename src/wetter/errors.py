@@ -4,7 +4,7 @@ from .i18n import t
 
 
 class WetterError(Exception):
-    """Fehler, der dem Benutzer als einfache Meldung angezeigt wird."""
+    """Error shown to the user as a plain message."""
 
 
 class HttpError(WetterError):

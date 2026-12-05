@@ -1,4 +1,4 @@
-"""wttr.in (https://wttr.in) – ohne API-Key, 3 Tage im 3-Stunden-Raster."""
+"""wttr.in (https://wttr.in) – no API key, 3 days in 3-hour steps."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def _desc(block: dict, lang: str):
 
 
 def _offset(cur: dict) -> int | None:
-    """Zeitzonen-Offset aus lokaler Beobachtungszeit und UTC-Beobachtungszeit."""
+    """Timezone offset from the local and the UTC observation time."""
     local_text = cur.get("localObsDateTime")
     utc_text = cur.get("observation_time")
     if not local_text or not utc_text:
@@ -40,7 +40,7 @@ def _offset(cur: dict) -> int | None:
     utc_clock = clock_on(now.date(), utc_text)
     if utc_clock is None:
         return None
-    # passendes UTC-Datum wählen (gestern/heute/morgen)
+    # pick the matching UTC date (yesterday/today/tomorrow)
     candidates = [utc_clock + timedelta(days=d) for d in (-1, 0, 1)]
     utc_obs = min(candidates, key=lambda c: abs((local_clock - c).total_seconds()))
     return round_offset((local_clock - utc_obs).total_seconds())

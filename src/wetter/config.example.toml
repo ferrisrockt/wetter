@@ -1,76 +1,76 @@
-# Konfiguration für "wetter"
+# Configuration for "wetter"
 #
-# Speicherort:
-#   Linux:   ~/.config/wetter/config.toml   (bzw. $XDG_CONFIG_HOME/wetter/config.toml)
+# Location:
+#   Linux:   ~/.config/wetter/config.toml   (or $XDG_CONFIG_HOME/wetter/config.toml)
 #   Windows: %APPDATA%\wetter\config.toml
-#   Systemweit (wird zuerst gelesen): /etc/wetter/config.toml bzw. %PROGRAMDATA%\wetter\config.toml
-#   Anderer Pfad: Umgebungsvariable WETTER_CONFIG oder Option --config
+#   System-wide (read first): /etc/wetter/config.toml or %PROGRAMDATA%\wetter\config.toml
+#   Other path: environment variable WETTER_CONFIG or option --config
 #
-# Reihenfolge (spätere gewinnt):
-#   [general]  →  [countries.XX] (Land des Orts)  →  Alias-Einstellungen  →  Kommandozeile
+# Precedence (later wins):
+#   [general]  ->  [countries.XX] (country of the location)  ->  alias settings  ->  command line
 
 [general]
-# Wetterdienst: open-meteo | brightsky | openweathermap | weatherapi | wttr
-# (Liste mit Eigenschaften: wetter --list-providers)
+# Weather provider: open-meteo | brightsky | openweathermap | weatherapi | wttr
+# (list with features: wetter --list-providers)
 provider = "open-meteo"
 
-# Sprache der Ausgabe: auto (Systemsprache) | de | en
+# Output language: auto (system language) | de | en
 language = "auto"
 
-# Einheiten: metric (°C, km/h, mm) | imperial (°F, mph, in) | uk (°C, mph, mm)
-#            si (°C, m/s, mm) | auto (nach Land des abgefragten Orts)
+# Units: metric (°C, km/h, mm) | imperial (°F, mph, in) | uk (°C, mph, mm)
+#        si (°C, m/s, mm) | auto (by the country of the queried location)
 units = "metric"
-# Einzelne Einheiten überschreiben (optional):
+# Override single units (optional):
 # temperature = "C"        # C | F
 # wind = "km/h"            # km/h | m/s | mph | kn | bft
 # precipitation = "mm"     # mm | in
 
-# Standard-Land für Postleitzahlen (z. B. "10115" → DE)
+# Default country for postal codes (e.g. "10115" -> DE)
 country = "DE"
 
-# Ort, wenn "wetter" ohne Ort aufgerufen wird (Name, PLZ, Alias oder "lat,lon")
+# Location used when "wetter" is called without one (name, postal code, alias or "lat,lon")
 # default_location = "home"
 
-# Anzahl Vorhersagetage inkl. heute
+# Number of forecast days including today
 days = 5
-# Tage mit Stundenwerten (0 = keine, 1 = nur heute) und Abstand in Stunden
+# Days with hourly values (0 = none, 1 = today only) and their interval in hours
 hourly_days = 1
 hourly_step = 1
 
-# Wetterwarnungen: auto | none | brightsky | weatherapi | openweathermap
-#   auto = Warnungen des gewählten Dienstes; für Orte in Deutschland sonst DWD (Bright Sky)
+# Weather warnings: auto | none | brightsky | weatherapi | openweathermap
+#   auto = warnings of the selected provider; otherwise DWD (Bright Sky) for locations in Germany
 alerts = "auto"
 
-# Darstellung
-color = "auto"        # auto | always | never   (NO_COLOR wird beachtet)
+# Display
+color = "auto"        # auto | always | never   (NO_COLOR is honoured)
 icons = "auto"        # auto | emoji | ascii | none
 
-# Ortssuche: auto | open-meteo | nominatim   (Treffer werden zwischengespeichert)
+# Location search: auto | open-meteo | nominatim   (results are cached)
 geocoder = "auto"
 cache = true
 timeout = 15
 
 # ---------------------------------------------------------------------------
-# Aliase / Favoriten
-#   wetter home          → nutzt den Alias
-#   wetter --add-alias oma 8010 --country AT   → legt einen Alias an
-# Formen:
-#   name = "Suchbegriff"                                   (Stadt oder PLZ)
+# Aliases / favourites
+#   wetter home          -> uses the alias
+#   wetter --add-alias oma 8010 --country AT   -> creates an alias
+# Forms:
+#   name = "search term"                                   (city or postal code)
 #   name = { query = "8010", country = "AT" }
 #   name = { lat = 47.42, lon = 10.98, name = "Zugspitze" }
-# Zusätzlich möglich: provider, units, language, days, alerts, … nur für diesen Ort
+# Also possible: provider, units, language, days, alerts, ... for this location only
 # ---------------------------------------------------------------------------
 [aliases]
 # home = "10115"
-# arbeit = { query = "München", provider = "brightsky" }
-# huette = { lat = 47.4211, lon = 10.9853, name = "Zugspitze", country = "DE" }
-# ferien = { query = "Miami, US", units = "imperial", language = "en" }
+# work = { query = "München", provider = "brightsky" }
+# hut = { lat = 47.4211, lon = 10.9853, name = "Zugspitze", country = "DE" }
+# holiday = { query = "Miami, US", units = "imperial", language = "en" }
 
 # ---------------------------------------------------------------------------
-# Einstellungen je nach Land des abgefragten Orts (ISO-Code)
+# Settings depending on the country of the queried location (ISO code)
 # ---------------------------------------------------------------------------
 # [countries.DE]
-# provider = "brightsky"         # DWD-Daten für deutsche Orte
+# provider = "brightsky"         # DWD data for German locations
 #
 # [countries.US]
 # units = "imperial"
@@ -80,27 +80,27 @@ timeout = 15
 # units = "uk"
 
 # ---------------------------------------------------------------------------
-# Wetterdienste
-#   API-Keys alternativ per Umgebungsvariable (siehe jeweils env)
+# Weather providers
+#   API keys can also be set via environment variables (see env below)
 # ---------------------------------------------------------------------------
 [providers.open-meteo]
-# Wettermodell, z. B. best_match | icon_seamless (DWD) | ecmwf_ifs025 | gfs_seamless | meteofrance_seamless
+# Weather model, e.g. best_match | icon_seamless (DWD) | ecmwf_ifs025 | gfs_seamless | meteofrance_seamless
 model = "best_match"
-# api_key = ""            # nur für kommerzielle Nutzung (customer-api.open-meteo.com)
+# api_key = ""            # commercial use only (customer-api.open-meteo.com)
 
 [providers.brightsky]
-# Bright Sky = freie API für Daten des Deutschen Wetterdienstes (DWD), kein Key nötig
+# Bright Sky = free API for data of the German Weather Service (DWD), no key needed
 
 [providers.openweathermap]
-# Kostenloser Key: https://openweathermap.org/api   (env: WETTER_OPENWEATHERMAP_KEY)
+# Free key: https://openweathermap.org/api   (env: WETTER_OPENWEATHERMAP_KEY)
 api_key = ""
-# true = One Call API 3.0 (UV-Index, Warnungen, stündlich 48 h; eigenes Abo nötig)
+# true = One Call API 3.0 (UV index, warnings, hourly for 48 h; separate subscription needed)
 onecall = false
 
 [providers.weatherapi]
-# Kostenloser Key: https://www.weatherapi.com   (env: WETTER_WEATHERAPI_KEY)
-# Liefert auch Wetterwarnungen weltweit (kostenlos: 3 Tage Vorhersage)
+# Free key: https://www.weatherapi.com   (env: WETTER_WEATHERAPI_KEY)
+# Also provides weather warnings worldwide (free tier: 3-day forecast)
 api_key = ""
 
 [providers.wttr]
-# wttr.in, kein Key nötig (3 Tage, 3-Stunden-Raster)
+# wttr.in, no key needed (3 days, 3-hour steps)

@@ -1,4 +1,4 @@
-"""Parser-Tests mit kleinen Beispielantworten (nach der Doku der Dienste)."""
+"""Parser tests with small sample responses (based on the providers' documentation)."""
 
 import sys
 import unittest
@@ -109,7 +109,7 @@ class TestBrightSky(unittest.TestCase):
         from wetter.model import Forecast
         fc = enrich(Forecast(location=_loc(), provider="Bright Sky", hours=hours, alerts=alerts,
                              alerts_source="Bright Sky", utc_offset=offset))
-        self.assertIsNotNone(fc.days[0].sunrise)  # berechnet
+        self.assertIsNotNone(fc.days[0].sunrise)  # calculated
         text = render(fc, RenderOptions(units=resolve_units("metric", None), color=False, icons="none"))
         self.assertIn("STURMBÖEN", text)
 

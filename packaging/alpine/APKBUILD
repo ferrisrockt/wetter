@@ -1,6 +1,6 @@
 # Maintainer: <your name> <your e-mail>
 #
-# Bauen (in einem Alpine-System mit alpine-sdk, Benutzer in Gruppe abuild):
+# Build (on Alpine with alpine-sdk, user in group abuild):
 #   make dist && cp dist/wetter-*.tar.gz packaging/alpine/
 #   cd packaging/alpine && abuild checksum && abuild -r
 pkgname=wetter

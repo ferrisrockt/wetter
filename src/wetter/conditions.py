@@ -1,10 +1,10 @@
-"""Einheitliche Wetterzustände und Abbildung der Codes der einzelnen Dienste."""
+"""Common weather conditions and mapping of each provider's codes."""
 
 from __future__ import annotations
 
 from collections import Counter
 
-# Reihenfolge = Bedeutung (später = wichtiger), wird für Tageszusammenfassungen genutzt.
+# Order = significance (later = more significant), used for daily summaries.
 CONDITIONS = (
     "clear", "mostly_clear", "partly_cloudy", "cloudy", "wind", "fog",
     "drizzle", "showers", "rain", "snow_showers", "sleet", "snow",
@@ -40,10 +40,10 @@ def icon(condition: str | None, is_day: bool | None, mode: str) -> str:
 
 
 def dominant(conditions: list[str | None]) -> str | None:
-    """Repräsentativer Zustand für einen Zeitraum.
+    """Representative condition for a period.
 
-    Niederschlag gewinnt, wenn er in mindestens ~1/6 der Werte vorkommt, sonst der
-    häufigste trockene Zustand (bei Gleichstand der bedeutendere).
+    Precipitation wins if it occurs in at least ~1/6 of the values, otherwise the
+    most frequent dry condition (the more significant one on a tie).
     """
     conds = [c for c in conditions if c in RANK]
     if not conds:
@@ -58,7 +58,7 @@ def dominant(conditions: list[str | None]) -> str | None:
 
 
 def from_wmo(code) -> str | None:
-    """WMO-Wettercodes (Open-Meteo)."""
+    """WMO weather codes (Open-Meteo)."""
     try:
         code = int(code)
     except (TypeError, ValueError):
@@ -95,7 +95,7 @@ def from_wmo(code) -> str | None:
 
 
 def from_owm(code) -> str | None:
-    """OpenWeatherMap-Zustands-IDs."""
+    """OpenWeatherMap condition IDs."""
     try:
         code = int(code)
     except (TypeError, ValueError):
@@ -133,7 +133,7 @@ def from_owm(code) -> str | None:
     return None
 
 
-# World Weather Online Codes (wttr.in); WeatherAPI.com nutzt dieselbe Liste mit eigenen Nummern.
+# World Weather Online codes (wttr.in); WeatherAPI.com uses the same list with its own numbers.
 _WWO = {
     113: "clear", 116: "partly_cloudy", 119: "cloudy", 122: "cloudy", 143: "fog",
     176: "showers", 179: "snow_showers", 182: "sleet", 185: "freezing_rain",
@@ -174,7 +174,7 @@ def from_weatherapi(code) -> str | None:
 
 
 def from_brightsky(icon_name, condition=None, precipitation=None) -> str | None:
-    """Bright Sky liefert 'icon' (z. B. partly-cloudy-day) und 'condition' (z. B. rain)."""
+    """Bright Sky supplies 'icon' (e.g. partly-cloudy-day) and 'condition' (e.g. rain)."""
     name = (icon_name or "").lower()
     if name.startswith("clear"):
         return "clear"

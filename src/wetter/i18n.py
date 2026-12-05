@@ -1,4 +1,4 @@
-"""Übersetzungen (Deutsch/Englisch) und Spracherkennung."""
+"""Translations (German/English) and language detection."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ SUPPORTED = ("de", "en")
 
 STRINGS: dict[str, dict[str, object]] = {
     "de": {
-        # Wetterzustände
+        # weather conditions
         "cond.clear": "Klar",
         "cond.mostly_clear": "Überwiegend klar",
         "cond.partly_cloudy": "Teilweise bewölkt",
@@ -27,14 +27,14 @@ STRINGS: dict[str, dict[str, object]] = {
         "cond.hail": "Hagel",
         "cond.thunderstorm": "Gewitter",
         "cond.unknown": "–",
-        # Kalender
+        # calendar
         "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
         "months": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
         "compass": ["N", "NO", "O", "SO", "S", "SW", "W", "NW"],
         "north": "N", "south": "S", "east": "O", "west": "W",
         "today": "Heute",
         "tomorrow": "Morgen",
-        # Abschnitte und Beschriftungen
+        # sections and labels
         "source": "Quelle",
         "now": "Jetzt",
         "hourly": "Stündlich",
@@ -68,7 +68,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "sev.severe": "Unwetterwarnung",
         "sev.extreme": "Extremes Unwetter",
         "sev.unknown": "Warnung",
-        # Tabellenköpfe
+        # table headers
         "h.time": "Zeit",
         "h.day": "Tag",
         "h.temp": "Temp",
@@ -84,7 +84,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "h.sunrise": "Sonne ↑",
         "h.sunset": "↓",
         "h.weather": "Wetter",
-        # Hinweise
+        # notes
         "note.days_limited": "{provider} liefert höchstens {n} Tage.",
         "note.step": "{provider} liefert Stundenwerte nur in {n}-Stunden-Schritten.",
         "note.alerts_failed": "Wetterwarnungen konnten nicht abgerufen werden: {msg}",
@@ -92,7 +92,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "note.no_uv": "{provider} liefert keinen UV-Index.",
         "note.sun_computed": "Sonnenauf- und -untergang berechnet.",
         "note.feels_computed": "Gefühlte Temperatur berechnet.",
-        # Fehler
+        # errors
         "error": "Fehler",
         "err.network": "Netzwerkfehler bei {url}: {reason}",
         "err.http": "HTTP {status} von {url}",
@@ -114,7 +114,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "err.coords": "Ungültige Koordinaten: {query}",
         "err.alerts_provider": "{provider} kann keine Wetterwarnungen liefern.",
         "err.location_failed": "{query}: {msg}",
-        # Verwaltung
+        # management
         "config_written": "Beispielkonfiguration geschrieben: {path}",
         "config_exists": "Konfigurationsdatei existiert bereits: {path}",
         "alias_added": "Alias '{name}' → {label} gespeichert in {path}",
@@ -134,7 +134,7 @@ STRINGS: dict[str, dict[str, object]] = {
         "alerts.onecall": "nur One Call 3.0",
         "alerts.de_only": "nur DE",
         "default_marker": "(Standard)",
-        # Hilfe
+        # help
         "help.description": "Zeigt aktuelles Wetter, Stundenwerte, Vorhersage, Sonnenzeiten, UV-Index und Wetterwarnungen.",
         "help.epilog": (
             "Beispiele:\n"

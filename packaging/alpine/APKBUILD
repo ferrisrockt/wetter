@@ -1,0 +1,26 @@
+# Maintainer: <your name> <your e-mail>
+#
+# Bauen (in einem Alpine-System mit alpine-sdk, Benutzer in Gruppe abuild):
+#   make dist && cp dist/wetter-*.tar.gz packaging/alpine/
+#   cd packaging/alpine && abuild checksum && abuild -r
+pkgname=wetter
+pkgver=0.1.0
+pkgrel=0
+pkgdesc="Weather on the command line from several providers"
+url="https://github.com/"
+arch="noarch"
+license="MIT"
+depends="python3 tzdata"
+makedepends="make"
+subpackages="$pkgname-doc"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+
+check() {
+	python3 -m unittest discover -s tests
+}
+
+package() {
+	make install DESTDIR="$pkgdir" PREFIX=/usr
+	python3 -m compileall -q -d /usr/lib/wetter "$pkgdir"/usr/lib/wetter
+}

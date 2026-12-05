@@ -1,0 +1,62 @@
+# wetter – Installation ohne pip (für Distributionspakete und install.sh)
+#
+#   make install PREFIX=/usr DESTDIR=/tmp/pkg
+#   make test
+#   make deb | make pyz | make dist
+
+NAME     := wetter
+VERSION  := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)
+PREFIX   ?= /usr/local
+BINDIR   ?= $(PREFIX)/bin
+LIBDIR   ?= $(PREFIX)/lib/$(NAME)
+DOCDIR   ?= $(PREFIX)/share/doc/$(NAME)
+LICDIR   ?= $(PREFIX)/share/licenses/$(NAME)
+PYTHON   ?= python3
+DESTDIR  ?=
+
+SOURCES  := $(wildcard src/wetter/*.py) $(wildcard src/wetter/providers/*.py) src/wetter/config.example.toml
+
+.PHONY: all install uninstall test dist deb arch pyz clean
+
+all:
+	@echo "Ziele: install, uninstall, test, dist, deb, arch, pyz, clean"
+
+install:
+	install -d "$(DESTDIR)$(LIBDIR)/wetter/providers" "$(DESTDIR)$(BINDIR)" "$(DESTDIR)$(DOCDIR)"
+	install -m 644 src/wetter/*.py src/wetter/config.example.toml "$(DESTDIR)$(LIBDIR)/wetter/"
+	install -m 644 src/wetter/providers/*.py "$(DESTDIR)$(LIBDIR)/wetter/providers/"
+	sed -e 's|@LIBDIR@|$(LIBDIR)|g' -e 's|@BINDIR@|$(BINDIR)|g' packaging/wetter.in > "$(DESTDIR)$(BINDIR)/$(NAME)"
+	chmod 755 "$(DESTDIR)$(BINDIR)/$(NAME)"
+	install -m 644 README.md src/wetter/config.example.toml "$(DESTDIR)$(DOCDIR)/"
+	install -D -m 644 LICENSE "$(DESTDIR)$(LICDIR)/LICENSE"
+
+uninstall:
+	rm -rf "$(DESTDIR)$(LIBDIR)" "$(DESTDIR)$(DOCDIR)" "$(DESTDIR)$(LICDIR)"
+	rm -f "$(DESTDIR)$(BINDIR)/$(NAME)"
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+
+# Quell-Tarball für PKGBUILD / RPM / APKBUILD
+dist: dist/$(NAME)-$(VERSION).tar.gz
+dist/$(NAME)-$(VERSION).tar.gz: $(SOURCES) Makefile README.md LICENSE pyproject.toml packaging/wetter.in
+	mkdir -p dist
+	tar --transform 's|^|$(NAME)-$(VERSION)/|' --exclude='__pycache__' -czf $@ \
+		src tests packaging Makefile README.md LICENSE pyproject.toml install.sh install.ps1
+
+arch:
+	cd packaging/arch && makepkg -f
+	mkdir -p dist && mv packaging/arch/*.pkg.tar.* dist/
+	cd packaging/arch && rm -rf src pkg
+
+deb:
+	packaging/debian/build-deb.sh
+
+# Einzeldatei für Windows/Linux: python wetter.pyz
+pyz: dist/$(NAME)-$(VERSION).pyz
+dist/$(NAME)-$(VERSION).pyz: $(SOURCES)
+	packaging/build-pyz.sh
+
+clean:
+	rm -rf dist build
+	find . -name '__pycache__' -type d -prune -exec rm -rf {} +

@@ -1,0 +1,106 @@
+# Konfiguration für "wetter"
+#
+# Speicherort:
+#   Linux:   ~/.config/wetter/config.toml   (bzw. $XDG_CONFIG_HOME/wetter/config.toml)
+#   Windows: %APPDATA%\wetter\config.toml
+#   Systemweit (wird zuerst gelesen): /etc/wetter/config.toml bzw. %PROGRAMDATA%\wetter\config.toml
+#   Anderer Pfad: Umgebungsvariable WETTER_CONFIG oder Option --config
+#
+# Reihenfolge (spätere gewinnt):
+#   [general]  →  [countries.XX] (Land des Orts)  →  Alias-Einstellungen  →  Kommandozeile
+
+[general]
+# Wetterdienst: open-meteo | brightsky | openweathermap | weatherapi | wttr
+# (Liste mit Eigenschaften: wetter --list-providers)
+provider = "open-meteo"
+
+# Sprache der Ausgabe: auto (Systemsprache) | de | en
+language = "auto"
+
+# Einheiten: metric (°C, km/h, mm) | imperial (°F, mph, in) | uk (°C, mph, mm)
+#            si (°C, m/s, mm) | auto (nach Land des abgefragten Orts)
+units = "metric"
+# Einzelne Einheiten überschreiben (optional):
+# temperature = "C"        # C | F
+# wind = "km/h"            # km/h | m/s | mph | kn | bft
+# precipitation = "mm"     # mm | in
+
+# Standard-Land für Postleitzahlen (z. B. "10115" → DE)
+country = "DE"
+
+# Ort, wenn "wetter" ohne Ort aufgerufen wird (Name, PLZ, Alias oder "lat,lon")
+# default_location = "home"
+
+# Anzahl Vorhersagetage inkl. heute
+days = 5
+# Tage mit Stundenwerten (0 = keine, 1 = nur heute) und Abstand in Stunden
+hourly_days = 1
+hourly_step = 1
+
+# Wetterwarnungen: auto | none | brightsky | weatherapi | openweathermap
+#   auto = Warnungen des gewählten Dienstes; für Orte in Deutschland sonst DWD (Bright Sky)
+alerts = "auto"
+
+# Darstellung
+color = "auto"        # auto | always | never   (NO_COLOR wird beachtet)
+icons = "auto"        # auto | emoji | ascii | none
+
+# Ortssuche: auto | open-meteo | nominatim   (Treffer werden zwischengespeichert)
+geocoder = "auto"
+cache = true
+timeout = 15
+
+# ---------------------------------------------------------------------------
+# Aliase / Favoriten
+#   wetter home          → nutzt den Alias
+#   wetter --add-alias oma 8010 --country AT   → legt einen Alias an
+# Formen:
+#   name = "Suchbegriff"                                   (Stadt oder PLZ)
+#   name = { query = "8010", country = "AT" }
+#   name = { lat = 47.42, lon = 10.98, name = "Zugspitze" }
+# Zusätzlich möglich: provider, units, language, days, alerts, … nur für diesen Ort
+# ---------------------------------------------------------------------------
+[aliases]
+# home = "10115"
+# arbeit = { query = "München", provider = "brightsky" }
+# huette = { lat = 47.4211, lon = 10.9853, name = "Zugspitze", country = "DE" }
+# ferien = { query = "Miami, US", units = "imperial", language = "en" }
+
+# ---------------------------------------------------------------------------
+# Einstellungen je nach Land des abgefragten Orts (ISO-Code)
+# ---------------------------------------------------------------------------
+# [countries.DE]
+# provider = "brightsky"         # DWD-Daten für deutsche Orte
+#
+# [countries.US]
+# units = "imperial"
+# language = "en"
+#
+# [countries.GB]
+# units = "uk"
+
+# ---------------------------------------------------------------------------
+# Wetterdienste
+#   API-Keys alternativ per Umgebungsvariable (siehe jeweils env)
+# ---------------------------------------------------------------------------
+[providers.open-meteo]
+# Wettermodell, z. B. best_match | icon_seamless (DWD) | ecmwf_ifs025 | gfs_seamless | meteofrance_seamless
+model = "best_match"
+# api_key = ""            # nur für kommerzielle Nutzung (customer-api.open-meteo.com)
+
+[providers.brightsky]
+# Bright Sky = freie API für Daten des Deutschen Wetterdienstes (DWD), kein Key nötig
+
+[providers.openweathermap]
+# Kostenloser Key: https://openweathermap.org/api   (env: WETTER_OPENWEATHERMAP_KEY)
+api_key = ""
+# true = One Call API 3.0 (UV-Index, Warnungen, stündlich 48 h; eigenes Abo nötig)
+onecall = false
+
+[providers.weatherapi]
+# Kostenloser Key: https://www.weatherapi.com   (env: WETTER_WEATHERAPI_KEY)
+# Liefert auch Wetterwarnungen weltweit (kostenlos: 3 Tage Vorhersage)
+api_key = ""
+
+[providers.wttr]
+# wttr.in, kein Key nötig (3 Tage, 3-Stunden-Raster)

@@ -1,0 +1,38 @@
+# Maintainer: <your name> <your e-mail>
+#
+# Baut direkt aus dem Projektverzeichnis, kein Tarball nötig:
+#   cd packaging/arch && makepkg -si
+# (oder im Projektverzeichnis: make arch)
+pkgname=wetter
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Weather on the command line: current, hourly, forecast, sun, UV and warnings from several providers'
+arch=('any')
+license=('MIT')
+depends=('python>=3.11')
+makedepends=('make')
+source=()
+sha256sums=()
+
+_root="$(realpath "$startdir/../..")"
+
+prepare() {
+  rm -rf "$srcdir/$pkgname"
+  mkdir -p "$srcdir/$pkgname/packaging"
+  # nicht ganz packaging/ kopieren: $srcdir liegt selbst darin
+  cp -r "$_root/src" "$_root/tests" "$_root/Makefile" "$_root/README.md" "$_root/LICENSE" \
+        "$srcdir/$pkgname/"
+  cp "$_root/packaging/wetter.in" "$srcdir/$pkgname/packaging/"
+  find "$srcdir/$pkgname" -name '__pycache__' -type d -prune -exec rm -rf {} +
+}
+
+check() {
+  cd "$srcdir/$pkgname"
+  python -m unittest discover -s tests
+}
+
+package() {
+  cd "$srcdir/$pkgname"
+  make install DESTDIR="$pkgdir" PREFIX=/usr
+  python -m compileall -q -d /usr/lib/wetter "$pkgdir/usr/lib/wetter"
+}

@@ -1,0 +1,88 @@
+# Publishes a new version when a pull request labelled release:patch, release:minor
+# or release:major is merged. Can also be started by hand.
+# Builds and tests all packages with the new version first. Only if that succeeds
+# is the version tagged and released.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to raise (major.minor.patch)
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+permissions:
+  contents: read
+
+concurrency: release
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all tags and commits
+      - id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(./.github/scripts/next-version.sh "$BUMP")
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+  packages:
+    needs: version
+    if: needs.version.outputs.version
+    uses: ./.github/workflows/packages.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, packages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      # The version only exists in the tag. Nothing is pushed to main, where the
+      # rule "Require release label" would reject it.
+      - name: Tag the version
+        run: |
+          ./packaging/set-version.sh "$VERSION"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Release v$VERSION" src/wetter/__init__.py
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+      # No --generate-notes: it would list account names.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release create "v$VERSION" dist/* --verify-tag --title "v$VERSION" \
+              --notes "Packages for Arch, Debian/Ubuntu, Fedora, Alpine and Windows. See the README for installation."; then
+              # Without the tag, the next run can try this version again.
+              git push --delete origin "v$VERSION"
+              exit 1
+          fi

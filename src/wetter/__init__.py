@@ -1,3 +1,4 @@
 """wetter – weather on the command line."""
 
-__version__ = "0.1.0"
+# Only a placeholder for local builds. Releases get their version from the tag.
+__version__ = "0.0.0"

@@ -1,15 +1,15 @@
 ; Inno Setup script for wetter (called by build.ps1)
-; Expects dist\wetter.exe (PyInstaller). Per-user installation, no admin rights needed.
+; Expects build\exe\wetter.exe (PyInstaller). Per-user installation, no admin rights needed.
 
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.0.0"
 #endif
 
 [Setup]
 AppId={{6F1E0C9A-3B57-4E0B-9C1E-7D5A2E9B4C11}
 AppName=wetter
 AppVersion={#AppVersion}
-AppPublisher=wetter
+AppPublisher=The wetter authors
 DefaultDirName={localappdata}\Programs\wetter
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -25,7 +25,7 @@ Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "..\..\dist\wetter.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\build\exe\wetter.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\src\wetter\config.example.toml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 

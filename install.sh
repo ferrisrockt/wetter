@@ -11,7 +11,7 @@ set -eu
 cd "$(dirname "$0")"
 PREFIX="${HOME}/.local"
 ACTION=install
-MODE=make
+MODE="make"
 
 while [ $# -gt 0 ]; do
     case "$1" in

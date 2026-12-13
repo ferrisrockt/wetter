@@ -1,0 +1,202 @@
+# Runs the tests and builds the Arch, Debian, RPM, Alpine and Windows packages for
+# every pull request.
+# release.yml calls this with the new version before publishing it.
+name: Packages
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: Package version, by default the one in src/wetter/__init__.py
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the scripts
+        run: |
+          shellcheck install.sh packaging/*.sh .github/scripts/*.sh
+          shellcheck -s bash -e SC2034,SC2154 packaging/arch/PKGBUILD
+          shellcheck -s sh -e SC2034,SC2154 packaging/alpine/APKBUILD
+      - name: Check the man pages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy mandoc
+          mandoc -T lint -W warning man/*
+      - name: Check that the account name is not in the sources
+        run: |
+          if git grep -niF -e "$GITHUB_REPOSITORY_OWNER"; then
+              echo "::error::The sources contain the account name."
+              exit 1
+          fi
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu, windows]
+        python: ['3.11', '3.14']
+    name: test (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Install with pip and run
+        run: |
+          python -m pip install --quiet '.[windows]'
+          cd "$RUNNER_TEMP"
+          wetter --version
+          wetter --list-providers
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - format: arch
+            container: archlinux:base-devel
+            # makepkg refuses to run as root.
+            prepare: |
+              pacman -Syu --noconfirm python
+              useradd builder
+              chown -R builder .
+            build: runuser -u builder -- ./packaging/build.sh arch
+            install: pacman -U --noconfirm dist/*.pkg.tar.zst
+            dump: bsdtar -xOf dist/*.pkg.tar.zst
+          - format: deb
+            container: debian:stable
+            prepare: apt-get update && apt-get install -y make
+            build: ./packaging/build.sh deb
+            install: apt-get install -y ./dist/*.deb
+            dump: dpkg-deb --info dist/*.deb && dpkg-deb --fsys-tarfile dist/*.deb
+          - format: rpm
+            container: fedora:latest
+            prepare: dnf install -y rpm-build make python3
+            build: ./packaging/build.sh rpm
+            install: dnf install -y ./dist/*.rpm
+            dump: rpm -qpi dist/*.rpm && rpm2cpio dist/*.rpm
+          - format: apk
+            container: alpine:latest
+            prepare: apk add bash alpine-sdk python3
+            build: ./packaging/build.sh apk
+            install: apk add --allow-untrusted dist/*.apk
+            dump: for f in dist/*.apk; do tar -xzOf "$f"; done
+    name: build (${{ matrix.format }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Prepare
+        shell: sh # Alpine has no bash yet.
+        run: ${{ matrix.prepare }}
+      - name: Set the version
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./packaging/set-version.sh "$VERSION"
+      - name: Build
+        run: ${{ matrix.build }}
+      - name: Check that the package contains no account name or local path
+        run: |
+          { ${{ matrix.dump }}; } >/tmp/dump
+          # Make sure the contents really were unpacked.
+          grep -qaF 'The wetter authors' /tmp/dump
+          if grep -aoiE "$GITHUB_REPOSITORY_OWNER|/home/[[:alnum:]_.-]+" /tmp/dump; then
+              echo "::error::The package contains the account name or a local path."
+              exit 1
+          fi
+      - name: Install with dependencies and run
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)
+          ${{ matrix.install }}
+          cd /
+          wetter --version | grep -F "$version"
+          wetter --list-providers
+          WETTER_CONFIG=/tmp/wetter.toml wetter --init-config
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-${{ matrix.format }}
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: build (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Prepare
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+              choco install innosetup --yes --no-progress
+          }
+      - name: Set the version
+        if: inputs.version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./packaging/set-version.sh "$VERSION"
+      - name: Build
+        # Windows PowerShell 5.1, the version every Windows has.
+        shell: powershell
+        run: .\packaging\windows\build.ps1 -Python python
+      - name: Check that the packages contain no account name
+        run: |
+          python .github/scripts/dump-windows.py >"$RUNNER_TEMP/dump"
+          # Make sure both the single file and the program really were unpacked.
+          (($(grep -aoF 'https://api.open-meteo.com' "$RUNNER_TEMP/dump" | wc -l) >= 2))
+          if grep -aoiF "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/dump" dist/*.exe; then
+              echo "::error::The packages contain the account name."
+              exit 1
+          fi
+      - name: Run the portable program and the single file
+        run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)
+          cd "$RUNNER_TEMP"
+          portable=$GITHUB_WORKSPACE/dist/wetter-$version-portable.exe
+          "$portable" --version | grep -F "$version"
+          "$portable" --list-providers
+          WETTER_CONFIG=$RUNNER_TEMP/wetter.toml "$portable" --init-config
+          python "$GITHUB_WORKSPACE/dist/wetter-$version.pyz" --version | grep -F "$version"
+      - name: Install with the installer and run
+        shell: powershell
+        run: |
+          $setup = (Get-Item dist\wetter-*-setup.exe).FullName
+          $process = Start-Process $setup -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "The installer failed with exit code $($process.ExitCode)." }
+          & "$env:LOCALAPPDATA\Programs\wetter\wetter.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "The installed program does not run." }
+          if ([Environment]::GetEnvironmentVariable("Path", "User") -notlike "*\Programs\wetter*") {
+              throw "The installer did not add wetter to PATH."
+          }
+          $process = Start-Process "$env:LOCALAPPDATA\Programs\wetter\unins000.exe" -ArgumentList "/VERYSILENT" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Uninstalling failed with exit code $($process.ExitCode)." }
+      - name: Install with install.ps1 and run
+        shell: powershell
+        run: |
+          .\install.ps1
+          & "$env:LOCALAPPDATA\Programs\wetter\wetter.cmd" --version
+          if ($LASTEXITCODE -ne 0) { throw "The installed program does not run." }
+          .\install.ps1 -Uninstall
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-windows
+          path: dist/*
+          if-no-files-found: error

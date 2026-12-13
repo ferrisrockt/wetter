@@ -1,0 +1,2 @@
+# Same line endings everywhere, also in packages built on Windows.
+* text=auto eol=lf

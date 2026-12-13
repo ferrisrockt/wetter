@@ -157,6 +157,15 @@ jobs:
         # Windows PowerShell 5.1, the version every Windows has.
         shell: powershell
         run: .\packaging\windows\build.ps1 -Python python
+      - name: Check that the packages contain no account name
+        run: |
+          python .github/scripts/dump-windows.py >"$RUNNER_TEMP/dump"
+          # Make sure both the single file and the program really were unpacked.
+          (($(grep -aoF 'https://api.open-meteo.com' "$RUNNER_TEMP/dump" | wc -l) >= 2))
+          if grep -aoiF "$GITHUB_REPOSITORY_OWNER" "$RUNNER_TEMP/dump" dist/*.exe; then
+              echo "::error::The packages contain the account name."
+              exit 1
+          fi
       - name: Run the portable program and the single file
         run: |
           version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' src/wetter/__init__.py)

@@ -63,6 +63,7 @@ Sources and packages must not contain account names or local paths. The checks l
 | `.github/workflows/packages.yml` | checks the scripts, runs the unit tests, builds and tests the packages |
 | `.github/workflows/release.yml` | determines the version, creates the tag and publishes the release |
 | `.github/scripts/next-version.sh` | works out the next version from the last tag and the labels |
+| `.github/scripts/dump-windows.py` | unpacks the Windows packages for the account name check |
 | `packaging/set-version.sh` | writes the version into the program |
 | `packaging/build.sh` | builds the Linux packages |
 | `packaging/windows/build.ps1` | builds the Windows packages |

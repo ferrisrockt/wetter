@@ -1,9 +1,13 @@
+# Python
 __pycache__/
 *.pyc
-dist/
-build/
-packaging/arch/src/
-packaging/arch/pkg/
-packaging/arch/*.pkg.tar.*
-packaging/alpine/*.tar.gz
 *.egg-info/
+
+# Build output
+/dist/
+/build/
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/alpine/src/
+/packaging/alpine/pkg/
+*.pkg.tar.*

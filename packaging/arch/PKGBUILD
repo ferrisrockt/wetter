@@ -1,38 +1,27 @@
-# Maintainer: <your name> <your e-mail>
-#
-# Builds straight from the project directory, no tarball needed:
-#   cd packaging/arch && makepkg -si
-# (or in the project directory: make arch)
+# Build and install, from this folder: makepkg -si
 pkgname=wetter
-pkgver=0.1.0
+pkgver=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$startdir/../../src/wetter/__init__.py")
 pkgrel=1
 pkgdesc='Weather on the command line: current, hourly, forecast, sun, UV and warnings from several providers'
 arch=('any')
 license=('MIT')
 depends=('python>=3.11')
 makedepends=('make')
-source=()
-sha256sums=()
-
-_root="$(realpath "$startdir/../..")"
 
 prepare() {
-  rm -rf "$srcdir/$pkgname"
+  local root=$startdir/../..
+  rm -rf "${srcdir:?}/$pkgname"
   mkdir -p "$srcdir/$pkgname/packaging"
-  # do not copy all of packaging/: $srcdir itself lives inside it
-  cp -r "$_root/src" "$_root/tests" "$_root/man" "$_root/Makefile" "$_root/README.md" "$_root/LICENSE" \
-        "$srcdir/$pkgname/"
-  cp "$_root/packaging/wetter.in" "$srcdir/$pkgname/packaging/"
-  find "$srcdir/$pkgname" -name '__pycache__' -type d -prune -exec rm -rf {} +
+  # Do not copy all of packaging/: $srcdir itself lives inside it.
+  cp -r "$root"/{src,tests,man,Makefile,README.md,LICENSE} "$srcdir/$pkgname/"
+  cp "$root/packaging/wetter.in" "$srcdir/$pkgname/packaging/"
+  find "$srcdir/$pkgname" -name __pycache__ -type d -prune -exec rm -rf {} +
 }
 
 check() {
-  cd "$srcdir/$pkgname"
-  python -m unittest discover -s tests
+  make -C "$srcdir/$pkgname" test
 }
 
 package() {
-  cd "$srcdir/$pkgname"
-  make install DESTDIR="$pkgdir" PREFIX=/usr
-  python -m compileall -q -d /usr/lib/wetter "$pkgdir/usr/lib/wetter"
+  make -C "$srcdir/$pkgname" install compile DESTDIR="$pkgdir" PREFIX=/usr
 }

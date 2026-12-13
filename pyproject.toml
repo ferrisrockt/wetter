@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wetter"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Weather on the command line: current, hourly, forecast, sun, UV and warnings from several providers"
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,3 +30,6 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 wetter = ["config.example.toml"]
+
+[tool.setuptools.dynamic]
+version = { attr = "wetter.__version__" }

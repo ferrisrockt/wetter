@@ -1,0 +1,27 @@
+# Every pull request needs exactly one release label. The rule "Require release
+# label" on main makes this check mandatory for merging.
+name: Release label
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  group: release-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: release label
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          count=$(jq '[.[] | select(IN("release:none", "release:patch", "release:minor", "release:major"))] | length' <<<"$LABELS")
+          if [[ $count != 1 ]]; then
+              echo "::error::Set exactly one label: release:none, release:patch, release:minor or release:major (found: $count)."
+              exit 1
+          fi

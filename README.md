@@ -95,7 +95,20 @@ Locations that were found are cached, on Linux in `~/.cache/wetter/geocode.json`
 
 ## Installation
 
-### Linux: script
+Download the package for your system from the [releases](../../releases), then install it.
+
+### Linux
+
+```sh
+sudo pacman -U wetter-*-any.pkg.tar.zst            # Arch
+sudo apt install ./wetter_*_all.deb                # Debian 12+, Ubuntu 24.04+
+sudo dnf install ./wetter-*.noarch.rpm             # Fedora
+sudo apk add --allow-untrusted wetter-*.apk        # Alpine (wetter-doc contains the man pages)
+```
+
+The packages need Python 3.11 or newer, which the package manager installs if necessary. Ubuntu 22.04 only ships Python 3.10. Use pipx with a newer Python there.
+
+Without a package, from the source code:
 
 ```sh
 ./install.sh                  # for the current user into ~/.local
@@ -104,30 +117,21 @@ sudo ./install.sh --system    # system-wide into /usr/local
 ./install.sh --pipx           # alternatively via pipx
 ```
 
-### Linux: packages
-
-All packages install into `/usr/lib/wetter` with the launcher `/usr/bin/wetter`. They depend only on `python3 >= 3.11`.
-
-| Distribution         | Build                                                                                         | Install |
-|----------------------|-----------------------------------------------------------------------------------------------|---------|
-| Debian/Ubuntu        | `make deb` → `dist/wetter_0.1.0-1_all.deb`                                                     | `sudo apt install ./dist/wetter_0.1.0-1_all.deb` |
-| Arch                 | `cd packaging/arch && makepkg -si` (or `make arch` → `dist/`)                                  | (done by `makepkg -si`) |
-| Fedora/openSUSE/RHEL | `make dist && rpmbuild -ta dist/wetter-0.1.0.tar.gz`                                           | `sudo dnf install ~/rpmbuild/RPMS/noarch/wetter-*.rpm` |
-| Alpine               | `make dist && cp dist/wetter-*.tar.gz packaging/alpine/ && cd packaging/alpine && abuild checksum && abuild -r` | `apk add --allow-untrusted …` |
-
-Note: Ubuntu 22.04 only ships Python 3.10. Install `python3.11` there, or use pipx with a newer Python.
-
 ### Windows
 
-- **Script** (needs Python 3.11+, e.g. `winget install Python.Python.3.12`):
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File install.ps1
-  ```
-- **Building packages**: `packaging\windows\build.ps1` creates
-  - `dist\wetter-0.1.0.pyz`: single file, run with `py wetter-0.1.0.pyz Berlin`
-  - `dist\wetter.exe`: standalone EXE, no Python needed (PyInstaller)
-  - `dist\wetter-0.1.0-setup.exe`: installer that adds wetter to PATH, only if Inno Setup 6 is installed
-- **pip/pipx**: `pipx install .`
+| File                          | Use it for |
+|-------------------------------|------------|
+| `wetter-<version>-setup.exe`    | installation for the current user, adds wetter to PATH |
+| `wetter-<version>-portable.exe` | a single program that runs without installation |
+| `wetter-<version>.pyz`          | a single file for an installed Python 3.11+: `py wetter-<version>.pyz Berlin` (also works on Linux) |
+
+The programs are not signed. Windows SmartScreen may therefore warn you when you start them for the first time: choose "More info", then "Run anyway".
+
+Without a package, from the source code (needs Python 3.11+, e.g. `winget install Python.Python.3.14`):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install.ps1
+```
 
 Emoji icons appear in Windows Terminal. The classic console (conhost) automatically uses ASCII symbols; force this with `--icons ascii`.
 
@@ -145,3 +149,19 @@ The man pages are in `man/` and are installed by `install.sh` and all Linux pack
 make test                         # unit tests (no network)
 PYTHONPATH=src python3 -m wetter Berlin
 ```
+
+[docs/design.md](docs/design.md) describes the requirements, the architecture and the open points.
+
+## Building the packages
+
+`./packaging/build.sh arch|deb|rpm|apk` builds into `dist/`. The Arch package can only be built on Arch and the Alpine package only on Alpine. `make pyz` creates the single file. On Windows, `packaging\windows\build.ps1` builds the Windows packages; the installer needs Inno Setup 6.
+
+GitHub builds all packages for every pull request. To share packages, use the ones from GitHub. Running `makepkg` directly writes your local folder path into the package.
+
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how a change becomes a new release.
+
+## License
+
+[MIT](LICENSE). The weather data belongs to the respective providers, whose terms of use apply.

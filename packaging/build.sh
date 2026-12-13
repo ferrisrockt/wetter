@@ -90,8 +90,10 @@ build_apk() {
     local -a root=()
     if ((EUID == 0)); then root=(-F); fi
     abuild-keygen -a -n
-    (cd "$work/apk/packaging/alpine" \
-        && abuild "${root[@]}" -d -P "$work/repo")
+    # Without arguments, abuild would also create a repository index, for which the key
+    # would have to be installed on the system.
+    (cd "$work/apk/packaging/alpine" && abuild "${root[@]}" -d -P "$work/repo" \
+        validate clean fetch unpack prepare build check rootpkg)
     find "$work/repo" -name 'wetter*.apk' -exec cp {} "$dist" \;
 }
 
